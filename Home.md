@@ -1,1 +1,1 @@
-Welcome to the agency wiki!
+ * [Quick Start Guide](http://github.com/jaredhoberock/agency/wiki/Quick-Start-Guide)
