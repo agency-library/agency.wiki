@@ -47,6 +47,10 @@ Or we can tell `nvcc` to treat the `.cpp` file as a CUDA language source file:
 
 Other C++11 compilers, such as `clang` and `icc`, are also known to work with Agency.
 
-# `bulk_invoke`
+# Execution Agents
 
-TODO
+TODO - discuss how to create agents with `bulk_invoke` et al.
+
+## Execution Policies
+
+TODO - execution policies describe agent ordering guarantees
