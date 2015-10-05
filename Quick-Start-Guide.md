@@ -46,3 +46,7 @@ Or we can tell `nvcc` to treat the `.cpp` file as a CUDA language source file:
     $ nvcc -std=c++11 -I. -x cu version.cpp -o version
 
 Other C++11 compilers, such as `clang` and `icc`, are also known to work with Agency.
+
+# `bulk_invoke`
+
+TODO
