@@ -25,7 +25,7 @@ Let's compile a simple program with Agency to ensure that all prerequisites are 
       return 0;
     }
 
-Now compile `version.cpp` with `g++`. If Agency is in the current directory, the the following commands should work:
+Now compile `version.cpp` with `g++`. If Agency is in the current directory, the following commands should work:
 
     $ ls
     agency version.cpp
