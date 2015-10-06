@@ -4,7 +4,7 @@ Agency is a C++ template library for parallel programs based on a modular abstra
 
 This document describes how to develop parallel algorithms with Agency. The tutorial is intended to be accessible, even if you have limited C++ or parallel programming experience.
 
-# Prerequisites
+## Prerequisites
 
 Agency is compatible with recent, C++11 or later compilers.
 
