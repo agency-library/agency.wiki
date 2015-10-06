@@ -116,6 +116,30 @@ int main()
 
 For the rest of the guide, we'll stick to using lambdas.
 
-## Execution Policies
+# Execution Policies
+
+You may have noticed that in our Hello World program we passed `bulk_invoke()` two parameters:
+
+    agency::bulk_invoke(agency::seq(10), task);
+
+The second parameter was the lambda function defining the task we wanted to execute, but what does `seq(10)` mean? You may have guessed from the `10` that this thing has something to do with the number of execution agents `bulk_invoke()` will create.
+
+In fact, `bulk_invoke()`'s first parameter is an __execution policy__ describing the group of execution agents to create, and their relationship to one another within the group. The execution policy describes the size of the group of agents, as well as their *execution ordering semantics*. In this case, the `seq` execution policy tells `bulk_invoke()` to create a group of `sequential_agent`s that will execute *sequentially*, or one after the other. However, there are other possibilities.
+
+## `par`
+
+Sometimes we don't care so much about the order in which agents execute. For example, suppose we want to write a really simple program that just fills an array with some number. All we care about is that the array gets filled with the correct value -- the order in which array elements are accessed just doesn't matter. We could start setting elements from the beginning and walk through the array to the end, or we could start from the end and walk backwards, or we could go in a totally random order -- or even no order at all. At the end of the day, the result will be the same.
+
+An easy way to use Agency to do this would be to create a whole bunch of execution agents -- one agent for each element in the array. The task for each agent simply would be to store the number to the corresponding array element:
+
+    // create an array
+    std::vector<int> array(100);
+
+    // create a group of parallel agents -- one agent per array element
+    agency::bulk_invoke(agency::par(array.size()), [&array](agency::parallel_agent& self)
+    {
+      // to find the corresponding array element, use self.index()
+      array[self.index()] = 42;
+    });
 
 TODO - execution policies describe agent ordering guarantees
