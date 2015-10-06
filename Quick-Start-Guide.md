@@ -124,7 +124,9 @@ You may have noticed that in our Hello World program we passed `bulk_invoke()` t
 
 The second parameter was the lambda function defining the task we wanted to execute, but what does `seq(10)` mean? You may have guessed from the `10` that this thing has something to do with the number of execution agents `bulk_invoke()` will create.
 
-In fact, `bulk_invoke()`'s first parameter is an __execution policy__ describing the group of execution agents to create, and their relationship to one another within the group. The execution policy describes the size of the group of agents, as well as their *execution ordering semantics*. In this case, the `seq` execution policy tells `bulk_invoke()` to create a group of `sequential_agent`s that will execute *sequentially*, or one after the other. However, there are other possibilities.
+## `seq`
+
+In fact, `seq` is a type of __execution policy__ describing the group of execution agents to create, and their relationship to one another within the group. Execution policies describe the size of the group of agents, as well as their *execution ordering semantics*. In this case, the `seq` execution policy tells `bulk_invoke()` to create a group of `sequential_agent`s that will execute *sequentially*, or one after the other. However, there are other possibilities.
 
 ## `par`
 
