@@ -85,8 +85,36 @@ Try it yourself! Compile and execute the [`hello_world.cpp` example program](htt
 
 You can see that the `hello()` task was invoked ten times -- once for each `sequential_agent` in the group we created with `bulk_invoke()`.
 
-* TODO - discuss how to create agents with `bulk_invoke` et al.
-* TODO - show the same program with a lambda function
+### Lambda Functions
+
+If you've programmed with C++ recently, you know that __lambda functions__ are a nice way to define little functions like `hello()` inline, at their point of use, without having to stick them in some faraway place in the code. Lambdas are nice when the function you want to call will only be called once -- just like in our hello world program. Instead of defining a named function `hello()`, we could have used a lambda with `bulk_invoke()` directly:
+
+    agency::bulk_invoke(agency::seq(10), [](agency::sequential_agent& self)
+    {
+      std::cout << "Hello world from agent " << self.index() << std::endl;
+    });
+
+You can read more about C++ lambda functions on [Wikipedia](https://en.wikipedia.org/wiki/Anonymous_function#C.2B.2B_.28since_C.2B.2B11.29).
+
+Of course, Agency is fully interoperable with lambdas -- here's a [complete Agency hello world program](https://github.com/jaredhoberock/agency/blob/master/examples/hello_lambda.cpp) which uses a lambda function to define our task instead of a named function like `hello()`:
+
+```
+#include <agency/execution_policy.hpp>
+#include <iostream>
+
+int main()
+{
+  // create 10 sequential_agents to greet us in bulk
+  agency::bulk_invoke(agency::seq(10), [](agency::sequential_agent& self)
+  {
+    std::cout << "Hello, world from agent " << self.index() << std::endl;
+  });
+
+  return 0;
+}
+```
+
+For the rest of the guide, we'll stick to using lambdas.
 
 ## Execution Policies
 
