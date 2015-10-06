@@ -41,7 +41,7 @@ Agency may also be compiled with `nvcc` to create programs which may execute on 
 
     $ nvcc -std=c++11 -I. version.cu -o version
 
-Or we can tell `nvcc` to treat the `.cpp` file as a CUDA language source file:
+Or we can also tell `nvcc` to treat the `.cpp` file as a CUDA language source file:
 
     $ nvcc -std=c++11 -I. -x cu version.cpp -o version
 
