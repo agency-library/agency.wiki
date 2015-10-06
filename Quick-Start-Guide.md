@@ -51,6 +51,8 @@ Other C++11 compilers, such as `clang` and `icc`, are also known to work with Ag
 
 When programming algorithms with Agency, you create groups of __execution agents__ and have them execute tasks. In Agency, an execution agent is a stand-in for some underlying physical thing -- such as a thread, SIMD lane, or process -- which actually executes the task of interest. Programming algorithms in terms of execution agents instead of something specific -- like threads -- makes our programs portable across different kinds of hardware platforms.
 
+## Hello World
+
 In Agency, a task is simply any function whose first parameter is some type of execution agent:
 
     void hello(agency::sequential_agent& self)
