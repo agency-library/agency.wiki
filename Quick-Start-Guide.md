@@ -144,4 +144,14 @@ An easy way to use Agency to do this would be to create a whole bunch of executi
       array[self.index()] = 42;
     });
 
-TODO - execution policies describe agent ordering guarantees
+[This program](https://github.com/jaredhoberock/agency/blob/master/examples/fill.cpp) uses the `par` execution policy to create a group of __parallel__ agents to fill the array. In Agency, parallel is a __weaker__ form of execution than sequential. Basically, `par` weakens the ordering guarantees that we require of our agents and allows Agency to schedule execution agents onto threads. This means that if Agency happens to schedule execution agents on different threads, they will execute in an unordered fashion. Since the relaxed ordering guarantees of parallelism allows us to use more than one thread in our program, there's a chance that the program will execute faster than it would otherwise -- which is the whole point of introducing parallelism in the first place!
+
+Since Agency is allowed to use threads when it sees `par`, we need to build our program in the correct manner. When compiling with `g++`, this means we should link against the `pthread` library:
+
+    $ g++ -std=c++11 -I. examples/fill.cpp -pthread -o fill
+    $ ./fill 
+    OK
+
+## `con`
+
+TODO
