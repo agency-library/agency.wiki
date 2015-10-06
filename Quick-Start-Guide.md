@@ -62,6 +62,8 @@ In Agency, a task is simply any function whose first parameter is some type of e
 
 The type of execution agent this `hello()` task requires is a `sequential_agent`. This type of agent executes our task *sequentially*, that is, in order with the other `sequential_agent`s in its group. The reason we create agents in groups is so that we can coordinate their efforts. Imposing the structure of a group onto our collections of agents makes it easier for us to reason about their behavior, and also makes it easier for Agency to map the agents onto the underlying system.
 
+### `bulk_invoke`
+
 Now we know how to define a task, how do we actually create execution agents to execute it? This is the job of functions like `bulk_invoke`. The following call to `bulk_invoke` creates a group of ten `sequential_agent`s which execute the `hello()` task in bulk:
 
     agency::bulk_invoke(agency::seq(10), hello);
