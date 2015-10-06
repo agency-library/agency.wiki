@@ -66,7 +66,7 @@ Now we know how to define a task, how do we actually create execution agents to 
 
     agency::bulk_invoke(agency::seq(10), hello);
 
-Try it yourself! Compile and execute the `hello_world.cpp` example program found in Agency's `examples` directory:
+Try it yourself! Compile and execute the [`hello_world.cpp` example program](https://github.com/jaredhoberock/agency/blob/master/examples/hello_world.cpp) found in Agency's [`examples`](https://github.com/jaredhoberock/agency/tree/master/examples) directory:
 
     $ g++ -std=c++11 -I. examples/hello_world.cpp -o hello_world
     $ ./hello_world 
