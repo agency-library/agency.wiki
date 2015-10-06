@@ -49,7 +49,40 @@ Other C++11 compilers, such as `clang` and `icc`, are also known to work with Ag
 
 # Execution Agents
 
+When programming algorithms with Agency, you create groups of __execution agents__ and have them execute tasks. In Agency, an execution agent is a stand-in for some underlying physical thing -- such as a thread, SIMD lane, or process -- which actually executes the task of interest. Programming algorithms in terms of execution agents instead of something specific -- like threads -- makes our programs portable across different kinds of hardware platforms.
+
+In Agency, a task is simply any function whose first parameter is some type of execution agent:
+
+    void hello(agency::sequential_agent& self)
+    {
+      std::cout << "Hello, world from agent " << self.index() << std::endl;
+    }
+
+The type of execution agent this `hello()` task requires is a `sequential_agent`. This type of agent executes our task *sequentially*, that is, in order with the other `sequential_agent`s in its group. The reason we create agents in groups is so that we can coordinate their efforts. Imposing the structure of a group onto our collections of agents makes it easier for us to reason about their behavior, and also makes it easier for Agency to map the agents onto the underlying system.
+
+Now we know how to define a task, how do we actually create execution agents to execute it? This is the job of functions like `bulk_invoke`. The following call to `bulk_invoke` creates a group of ten `sequential_agent`s which execute the `hello()` task in bulk:
+
+    agency::bulk_invoke(agency::seq(10), hello);
+
+Try it yourself! Compile and execute the `hello_world.cpp` example program found in Agency's `examples` directory:
+
+    $ g++ -std=c++11 -I. examples/hello_world.cpp -o hello_world
+    $ ./hello_world 
+    Hello, world from agent 0
+    Hello, world from agent 1
+    Hello, world from agent 2
+    Hello, world from agent 3
+    Hello, world from agent 4
+    Hello, world from agent 5
+    Hello, world from agent 6
+    Hello, world from agent 7
+    Hello, world from agent 8
+    Hello, world from agent 9
+
+You can see that the `hello()` task was invoked ten times -- once for each `sequential_agent` in the group we created with `bulk_invoke()`.
+
 TODO - discuss how to create agents with `bulk_invoke` et al.
+TODO - show the same program with a lambda function
 
 ## Execution Policies
 
