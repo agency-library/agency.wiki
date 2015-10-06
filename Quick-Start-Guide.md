@@ -81,8 +81,8 @@ Try it yourself! Compile and execute the `hello_world.cpp` example program found
 
 You can see that the `hello()` task was invoked ten times -- once for each `sequential_agent` in the group we created with `bulk_invoke()`.
 
-TODO - discuss how to create agents with `bulk_invoke` et al.
-TODO - show the same program with a lambda function
+* TODO - discuss how to create agents with `bulk_invoke` et al.
+* TODO - show the same program with a lambda function
 
 ## Execution Policies
 
