@@ -160,4 +160,6 @@ Part of the power of structuring our execution agents into groups is that it all
 
 This is not what we are guaranteed by `seq` nor `par`. Sequential agents are guaranteed not to be concurrent, because they execute their tasks in order. Likewise, parallel agents may or may not execute concurrently. For example, execution agent A may happen to be scheduled on thread A and another execution agent B may happen to be scheduled on thread B. By pure luck, the two agents may happen to be concurrent, but we can't rely on it.
 
-Writing correct programs that rely on the concurrent execution of agents requires a strong guarantee of concurrency. This is what the `con` execution policy guarantees. 
+Writing correct programs that rely on the concurrent execution of agents requires a strong guarantee of concurrency. This is what the `con` execution policy guarantees.
+
+TODO - simple ping pong example?
