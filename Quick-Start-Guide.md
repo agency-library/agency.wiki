@@ -198,4 +198,42 @@ agency::bulk_invoke(agency::con(2), [&](agency::concurrent_agent& self)
 });
 ```
 
-TODO - simple ping pong example?
+The two `concurrent_agent`s, which we've named `ping` and `pong`, communicate through the `ball` variable to let the other know when it is their turn to update its value. After an agent updates `ball`, they wait in a `while` loop for the next state. Because the agents share access to the `ball` variable, they use another `mutex` variable to get exclusive access. Otherwise, `ping` could update `ball` while `pong` is trying to look at its value; or vice versa.
+
+The exact output of [the program](https://github.com/jaredhoberock/agency/blob/master/examples/concurrent_ping_pong.cpp) is non-deterministic and depends on how the underlying platform decides to schedule the activity of the two `concurrent_agent`s. Sometimes one agent may need to wait a little while for the other to return the ball. However, because we've used the `con` execution policy to create these agents, we're guaranteed that they will execute concurrently. Try it out yourself to watch the game unfold.
+
+Here's how one game played out on my system:
+
+```
+$ g++ -std=c++11 -I. -pthread examples/concurrent_ping_pong.cpp -o concurrent_ping_pong
+$ ./concurrent_ping_pong 
+pong waiting for return
+ping! ball is now 1
+pong! ball is now 2
+ping! ball is now 3
+pong! ball is now 4
+ping waiting for return
+pong waiting for return
+ping! ball is now 5
+pong! ball is now 6
+ping! ball is now 7
+pong! ball is now 8
+ping! ball is now 9
+pong! ball is now 10
+ping! ball is now 11
+pong! ball is now 12
+ping! ball is now 13
+pong! ball is now 14
+ping waiting for return
+pong waiting for return
+ping! ball is now 15
+pong! ball is now 16
+ping waiting for return
+ping! ball is now 17
+pong waiting for return
+pong! ball is now 18
+ping waiting for return
+ping! ball is now 19
+pong waiting for return
+pong! ball is now 20
+```
