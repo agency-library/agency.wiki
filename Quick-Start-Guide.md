@@ -122,7 +122,7 @@ int main()
 }
 ```
 
-For the rest of the guide, we'll stick to using lambdas.
+For the rest of the guide, unless there's a reason not to, we'll stick to using lambdas.
 
 # Execution Policies
 
