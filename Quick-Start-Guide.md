@@ -154,6 +154,12 @@ Since Agency is allowed to use threads when it sees `par`, we need to build our 
     $ ./fill 
     OK
 
+### aside -- SAXPY
+
+TODO
+
+time a big SAXPY using cpu & gpu, show that the same code can execute in both places
+
 ## Concurrent Execution with `con`
 
 Part of the power of structuring our execution agents into groups is that it allows us to coordinate their efforts. Coordinating execution agents often requires __communication__ -- that is, the ability to send and receive messages between agents within the same group. Communication requires that agents execute at the same time. That is, we require a guarantee of __concurrency__.
