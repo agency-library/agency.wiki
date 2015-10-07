@@ -12,18 +12,20 @@ Agency is compatible with recent, C++11 or later compilers.
 
 Let's compile a simple program with Agency to ensure that all prerequisites are satisfied. Save the following source code to a file named `version.cpp`.
 
-    #include <agency/version.hpp>
-    #include <iostream>
+```c++
+#include <agency/version.hpp>
+#include <iostream>
 
-    int main()
-    {
-      int major = AGENCY_MAJOR_VERSION;
-      int minor = AGENCY_MINOR_VERSION;
+int main()
+{
+  int major = AGENCY_MAJOR_VERSION;
+  int minor = AGENCY_MINOR_VERSION;
 
-      std::cout << "Agency v" << major << "." << minor << std::endl;
+  std::cout << "Agency v" << major << "." << minor << std::endl;
 
-      return 0;
-    }
+  return 0;
+}
+```
 
 Now compile `version.cpp` with `g++`. If Agency is in the current directory, the following commands should work:
 
@@ -55,10 +57,12 @@ When programming algorithms with Agency, you create groups of __execution agents
 
 In Agency, a task is simply any function whose first parameter is some type of execution agent:
 
-    void hello(agency::sequential_agent& self)
-    {
-      std::cout << "Hello, world from agent " << self.index() << std::endl;
-    }
+```c++
+void hello(agency::sequential_agent& self)
+{
+  std::cout << "Hello, world from agent " << self.index() << std::endl;
+}
+```
 
 The type of execution agent this `hello()` task requires is a `sequential_agent`. This type of agent executes our task *sequentially*, that is, in order with the other `sequential_agent`s in its group. The reason we create agents in groups is so that we can coordinate their efforts. Imposing the structure of a group onto our collections of agents makes it easier for us to reason about their behavior, and also makes it easier for Agency to map the agents onto the underlying system.
 
@@ -66,7 +70,9 @@ The type of execution agent this `hello()` task requires is a `sequential_agent`
 
 Now we know how to define a task, how do we actually create execution agents to execute it? That's the job of functions like `bulk_invoke`. The following line of code calls `bulk_invoke()` to create a group of ten `sequential_agent`s which invoke the `hello()` function in bulk:
 
-    agency::bulk_invoke(agency::seq(10), hello);
+```c++
+agency::bulk_invoke(agency::seq(10), hello);
+```
 
 Try it yourself! Compile and execute the [`hello_world.cpp` example program](https://github.com/jaredhoberock/agency/blob/master/examples/hello_world.cpp) found in Agency's [`examples`](https://github.com/jaredhoberock/agency/tree/master/examples) directory:
 
@@ -89,16 +95,18 @@ You can see that the `hello()` task was invoked ten times -- once for each `sequ
 
 If you've programmed with C++ recently, you know that __lambda functions__ are a nice way to define little functions like `hello()` inline, at their point of use, without having to stick them in some faraway place in the code. Lambdas are nice when the function you want to call will only be called once -- just like in our hello world program. Instead of defining a named function `hello()`, we could have used a lambda with `bulk_invoke()` directly:
 
-    agency::bulk_invoke(agency::seq(10), [](agency::sequential_agent& self)
-    {
-      std::cout << "Hello world from agent " << self.index() << std::endl;
-    });
+```c++
+agency::bulk_invoke(agency::seq(10), [](agency::sequential_agent& self)
+{
+  std::cout << "Hello world from agent " << self.index() << std::endl;
+});
+```
 
 You can read more about C++ lambda functions on [Wikipedia](https://en.wikipedia.org/wiki/Anonymous_function#C.2B.2B_.28since_C.2B.2B11.29).
 
 Of course, Agency is fully interoperable with lambdas -- here's a [complete Agency hello world program](https://github.com/jaredhoberock/agency/blob/master/examples/hello_lambda.cpp) which uses a lambda function to define our task instead of a named function like `hello()`:
 
-```
+```c++
 #include <agency/execution_policy.hpp>
 #include <iostream>
 
@@ -120,7 +128,9 @@ For the rest of the guide, we'll stick to using lambdas.
 
 You may have noticed that in our Hello World program we passed `bulk_invoke()` two parameters:
 
-    agency::bulk_invoke(agency::seq(10), task);
+```c++
+agency::bulk_invoke(agency::seq(10), task);
+```
 
 The second parameter was the lambda function defining the task we wanted to execute, but what does `seq(10)` mean? You may have guessed from the `10` that this thing has something to do with the number of execution agents `bulk_invoke()` will create.
 
@@ -134,15 +144,17 @@ Sometimes we don't care so much about the order in which agents execute. For exa
 
 An easy way to use Agency to do this would be to create a whole bunch of execution agents -- one agent for each element in the array. The task for each agent simply would be to store the number to the corresponding array element:
 
-    // create an array
-    std::vector<int> array(100);
+```c++
+// create an array
+std::vector<int> array(100);
 
-    // create a group of parallel agents -- one agent per array element
-    agency::bulk_invoke(agency::par(array.size()), [&array](agency::parallel_agent& self)
-    {
-      // to find the corresponding array element, use self.index()
-      array[self.index()] = 42;
-    });
+// create a group of parallel agents -- one agent per array element
+agency::bulk_invoke(agency::par(array.size()), [&array](agency::parallel_agent& self)
+{
+  // to find the corresponding array element, use self.index()
+  array[self.index()] = 42;
+});
+```
 
 [This program](https://github.com/jaredhoberock/agency/blob/master/examples/fill.cpp) uses the `par` execution policy to create a group of __parallel__ agents to fill the array. In Agency, parallel is a __weaker__ form of execution than sequential. Basically, `par` weakens the ordering guarantees that we require of our agents and allows Agency to schedule execution agents onto threads. This means that if Agency happens to schedule execution agents on different threads, they will execute in an unordered fashion. Since the relaxed ordering guarantees of parallelism allows us to use more than one thread in our program, there's a chance that the program will execute faster than it would otherwise -- which is the whole point of introducing parallelism in the first place!
 
@@ -168,7 +180,7 @@ This is not what we are guaranteed by `seq` nor `par`. Sequential agents are gua
 
 Writing correct programs that rely on the concurrent execution of agents requires a strong guarantee of concurrency. This is what the `con` execution policy guarantees. Let's use `con` to create some `concurrent_agent`s to play a game of ping pong:
 
-```
+```c++
 int ball = 0;
 std::string names[2] = {"ping", "pong"};
 std::mutex mut;
@@ -275,7 +287,7 @@ But sometimes we don't want to wait. For example, maybe we have a few different 
 
 In Agency, we use the `bulk_async()` function to create a group of execution agents to invoke a function in bulk, asynchronously. [This program](https://github.com/jaredhoberock/agency/blob/master/examples/hello_async.cpp) creates two Hello World tasks asynchronously:
 
-```
+```c++
 using namespace agency;
 
 std::cout << "Starting two tasks asynchronously..." << std::endl;
