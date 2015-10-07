@@ -240,7 +240,7 @@ pong! ball is now 20
 
 So what would have happened if we tried to play this game with either sequential or parallel agents? In the case of `sequential_agent`s, we can be sure that the game would have never gotten started. The first `sequential_agent`, `ping`, would have waited forever for `pong`'s first return. Since the agents must execute sequentially, only one is allowed on the court at a time.
 
-For `parallel_agent`s, it's hard to say how the game would play out without trying it since the system has a lot of leeway to schedule parallelism. Here's what happened on my system:
+For `parallel_agent`s, it's hard to say how the game would play out without trying it since Agency has a lot of leeway to schedule parallelism. Here's what happened on my system:
 
 ```
 $ g++ -std=c++11 -I. -pthread parallel_ping_pong.cpp -o parallel_ping_pong
