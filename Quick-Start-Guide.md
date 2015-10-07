@@ -256,3 +256,5 @@ ping waiting for return
 ```
 
 Apparently, both `ping` and `pong` happened to be scheduled sequentially. `pong` never made it onto the court. When programming algorithms like our ping pong game where one or more agents needs to be able to block the __forward progress__ of another, it's critical that we create concurrency to be sure our program has a change of executing correctly.
+
+**For Future Reference:** foo
