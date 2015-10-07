@@ -329,3 +329,11 @@ OK
 As you can see, the two groups of agents didn't even begin executing until the calls to `.wait()` -- and that's OK. As long as the agents are *finished* executing after calling `.wait()`, that's all that matters.
 
 **For Future Reference:** Later in this guide, we'll see how to get fine-grained control over the ordering relationships between different groups of execution agents by creating execution agent __hierarchies__.
+
+# Continuations
+
+TODO: `bulk_then()`
+
+# Execution Hierarchies
+
+TODO - concurrent ping pong matches? two ping pong matches happen concurrently, then a barrier, then the winners of the first two play a single match?
