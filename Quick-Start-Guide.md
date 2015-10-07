@@ -261,4 +261,12 @@ Apparently, both `ping` and `pong` happened to be scheduled sequentially. `pong`
 
 # Asynchrony
 
+Up to this point in the guide, we've focused on using `bulk_invoke()` to create a group of agents to invoke a function en masse. So far, our usage of `bulk_invoke()` works a lot like a `for` loop -- when we call `bulk_invoke()` or begin executing the iterations of a `for` loop, we have to wait until everything finishes before we can proceed. This is because both of these constructs are __synchronous__ -- the caller of `bulk_invoke()` synchronizes with the completion of the execution agents created inside.
+
+But sometimes we don't want to wait. For example, maybe we have a few different tasks we want to start working on. If these tasks don't depend on each other, there's really no reason to wait for one to finish before starting the next. In this case, we desire __asynchrony__, which gives us the flexibility to wait on the completion of a task at our leisure. In other words, asynchrony allows us to decouple execution agent creation from synchronization.
+
+In Agency, we use the `bulk_async()` function to create a group of execution agents to invoke a function in bulk, asynchronously:
+
 TODO
+
+`bulk_async()` is just like `bulk_invoke()` except that it is asynchronous. While the agents execute, the caller of `bulk_async()` is free to do other things, for example, make more calls to `bulk_async()`. It's up to the caller to decide when to synchronize.
