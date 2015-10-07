@@ -265,7 +265,7 @@ Up to this point in the guide, we've focused on using `bulk_invoke()` to create 
 
 But sometimes we don't want to wait. For example, maybe we have a few different tasks we want to start working on. If these tasks don't depend on each other, there's really no reason to wait for one to finish before starting the next. In this case, we desire __asynchrony__, which gives us the flexibility to wait on the completion of a task at our leisure. In other words, asynchrony allows us to decouple execution agent creation from synchronization.
 
-In Agency, we use the `bulk_async()` function to create a group of execution agents to invoke a function in bulk, asynchronously:
+In Agency, we use the `bulk_async()` function to create a group of execution agents to invoke a function in bulk, asynchronously. [This program](https://github.com/jaredhoberock/agency/blob/master/examples/hello_async.cpp) creates two Hello World tasks asynchronously:
 
 ```
 using namespace agency;
@@ -301,4 +301,5 @@ f2.wait();
 std::cout << "OK" << std::endl;
 ```
 
-`bulk_async()` is just like `bulk_invoke()` except that it is asynchronous. While the agents execute, the caller of `bulk_async()` is free to do other things, for example, make more calls to `bulk_async()`. It's up to the caller to decide when to synchronize.
+`bulk_async()` is just like `bulk_invoke()` except that it is asynchronous. While the agents execute, the caller of `bulk_async()` is free to do other things, for example, make more calls to `bulk_async()`. It's up to the caller to decide when to synchronize through the __future__ object `bulk_async()` returns as a result. In our program above, these are the calls to `f1.wait()` and `f2.wait()`. The future's `.wait()` function causes the caller to wait until the execution agents associated with this future are finished executing before proceeding.
+
