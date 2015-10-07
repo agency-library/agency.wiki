@@ -124,11 +124,11 @@ You may have noticed that in our Hello World program we passed `bulk_invoke()` t
 
 The second parameter was the lambda function defining the task we wanted to execute, but what does `seq(10)` mean? You may have guessed from the `10` that this thing has something to do with the number of execution agents `bulk_invoke()` will create.
 
-## `seq`
+## Sequential Execution with `seq`
 
 In fact, `seq` is a type of __execution policy__ describing the group of execution agents to create, and their relationship to one another within the group. Execution policies describe the size of the group of agents, as well as their *execution ordering semantics*. In this case, the `seq` execution policy tells `bulk_invoke()` to create a group of `sequential_agent`s that will execute __sequentially__, or one after the other. However, there are other possibilities.
 
-## `par`
+## Parallel Execution with `par`
 
 Sometimes we don't care so much about the order in which agents execute. For example, suppose we want to write a really simple program that just fills an array with some number. All we care about is that the array gets filled with the correct value -- the order in which array elements are accessed just doesn't matter. We could start setting elements from the beginning and walk through the array to the end, or we could start from the end and walk backwards, or we could go in a totally random order -- or even no order at all. At the end of the day, the result will be the same.
 
@@ -154,7 +154,7 @@ Since Agency is allowed to use threads when it sees `par`, we need to build our 
     $ ./fill 
     OK
 
-## `con`
+## Concurrent Execution with `con`
 
 Part of the power of structuring our execution agents into groups is that it allows us to coordinate their efforts. Coordinating execution agents often requires __communication__ -- that is, the ability to send and receive messages between agents within the same group. Communication requires that agents execute at the same time. That is, we require a guarantee of __concurrency__.
 
