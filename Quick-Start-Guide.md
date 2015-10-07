@@ -62,7 +62,7 @@ In Agency, a task is simply any function whose first parameter is some type of e
 
 The type of execution agent this `hello()` task requires is a `sequential_agent`. This type of agent executes our task *sequentially*, that is, in order with the other `sequential_agent`s in its group. The reason we create agents in groups is so that we can coordinate their efforts. Imposing the structure of a group onto our collections of agents makes it easier for us to reason about their behavior, and also makes it easier for Agency to map the agents onto the underlying system.
 
-### `bulk_invoke`
+### `bulk_invoke()`
 
 Now we know how to define a task, how do we actually create execution agents to execute it? That's the job of functions like `bulk_invoke`. The following line of code calls `bulk_invoke()` to create a group of ten `sequential_agent`s which invoke the `hello()` function in bulk:
 
@@ -264,6 +264,8 @@ Apparently, both `ping` and `pong` happened to be scheduled sequentially. `pong`
 Up to this point in the guide, we've focused on using `bulk_invoke()` to create a group of agents to invoke a function en masse. So far, our usage of `bulk_invoke()` works a lot like a `for` loop -- when we call `bulk_invoke()` or begin executing the iterations of a `for` loop, we have to wait until everything finishes before we can proceed. This is because both of these constructs are __synchronous__ -- the caller of `bulk_invoke()` synchronizes with the completion of the execution agents created inside.
 
 But sometimes we don't want to wait. For example, maybe we have a few different tasks we want to start working on. If these tasks don't depend on each other, there's really no reason to wait for one to finish before starting the next. In this case, we desire __asynchrony__, which gives us the flexibility to wait on the completion of a task at our leisure. In other words, asynchrony allows us to decouple execution agent creation from synchronization.
+
+## `bulk_async()`
 
 In Agency, we use the `bulk_async()` function to create a group of execution agents to invoke a function in bulk, asynchronously. [This program](https://github.com/jaredhoberock/agency/blob/master/examples/hello_async.cpp) creates two Hello World tasks asynchronously:
 
