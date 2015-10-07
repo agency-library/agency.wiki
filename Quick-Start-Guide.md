@@ -305,3 +305,27 @@ std::cout << "OK" << std::endl;
 
 `bulk_async()` is just like `bulk_invoke()` except that it is asynchronous. While the agents execute, the caller of `bulk_async()` is free to do other things, for example, make more calls to `bulk_async()`. It's up to the caller to decide when to synchronize through the __future__ object `bulk_async()` returns as a result. In our program above, these are the calls to `f1.wait()` and `f2.wait()`. The future's `.wait()` function causes the caller to wait until the execution agents associated with this future are finished executing before proceeding.
 
+Because we see `par` used in the program above, we know that the execution agents created by the calls to `bulk_async()` may execute in parallel *within* the two groups. But what about *between* the two groups? What is the relationship between the two groups? When we use `bulk_async()`, we're signalling that a task is immediately ready to execute and has no dependency on anything else. For our example, this means that the two groups of execution agents created by `bulk_async()` may execute in parallel since they don't depend on each other. On my system, when I ran this program, everything happened sequentially:
+
+```
+$ g++ -std=c++11 -I. -pthread examples/hello_async.cpp -o hello_async
+$ ./hello_async 
+Starting two tasks asynchronously...
+Sleeping before waiting on the tasks...
+Woke up, waiting for the tasks to complete...
+Hello, world from agent 0 in task 1
+Hello, world from agent 1 in task 1
+Hello, world from agent 2 in task 1
+Hello, world from agent 3 in task 1
+Hello, world from agent 4 in task 1
+Hello, world from agent 0 in task 2
+Hello, world from agent 1 in task 2
+Hello, world from agent 2 in task 2
+Hello, world from agent 3 in task 2
+Hello, world from agent 4 in task 2
+OK
+```
+
+As you can see, the two groups of agents didn't even begin executing until the calls to `.wait()` -- and that's OK. As long as the agents are *finished* executing after calling `.wait()`, that's all that matters.
+
+**For Future Reference:** Later in this guide, we'll see how to control the ordering relationships between different groups of execution agents by creating execution agent __hiearchies__.
