@@ -64,7 +64,7 @@ The type of execution agent this `hello()` task requires is a `sequential_agent`
 
 ### `bulk_invoke`
 
-Now we know how to define a task, how do we actually create execution agents to execute it? That's the job of functions like `bulk_invoke`. The following line of code calls `bulk_invoke()` to create a group of ten `sequential_agent`s which execute the `hello()` task in bulk:
+Now we know how to define a task, how do we actually create execution agents to execute it? That's the job of functions like `bulk_invoke`. The following line of code calls `bulk_invoke()` to create a group of ten `sequential_agent`s which invoke the `hello()` function in bulk:
 
     agency::bulk_invoke(agency::seq(10), hello);
 
