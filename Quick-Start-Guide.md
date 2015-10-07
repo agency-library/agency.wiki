@@ -257,4 +257,4 @@ ping waiting for return
 
 Apparently, both `ping` and `pong` happened to be scheduled sequentially. `pong` never made it onto the court. When programming algorithms like our ping pong game where one or more agents needs to be able to block the __forward progress__ of another, it's critical that we create concurrency to be sure our program has a change of executing correctly.
 
-**For Future Reference:** foo
+**For Future Reference:** The execution policies we've covered so far illustrate a few of the basic different ways in which agents may execute. In addition to these simple policies, Agency provides policies which can create agents which execute on a GPU, agents which execute on SIMD lanes, and even tools for creating your own policies. We'll revisit these topics later in this guide.
