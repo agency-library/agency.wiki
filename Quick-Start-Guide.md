@@ -183,6 +183,34 @@ void saxpy(size_t n, float a, const float* x, const float* y, float* z)
 }
 ```
 
+Our [SAXPY program](https://github.com/jaredhoberock/agency/blob/master/examples/saxpy.cpp) works a lot like our previous fill example. For each element in the output array, we create a `parallel_agent` whose only task is to execute a single sum.
+
+So how fast is this program? Let's measure its bandwidth by calling `saxpy()` several times in a loop and dividing the size of the input and output by the mean time it takes to execute:
+
+```c++
+size_t num_trials = 20;
+
+auto start = std::chrono::high_resolution_clock::now();
+for(size_t i = 0; i < num_trials; ++i)
+{
+  saxpy(n, a, x.data(), y.data(), z.data());
+}
+std::chrono::duration<double> elapsed = std::chrono::high_resolution_clock::now() - start;
+
+double seconds = elapsed.count() / num_trials;
+double gigabytes = double(3 * n * sizeof(float)) / (1 << 30);
+double bandwidth = gigabytes / seconds;
+```
+
+On my system, `saxpy`'s bandwidth is around 12 GB/s:
+
+```
+$ g++ -std=c++11 -I. -O3 -pthread examples/saxpy.cpp -o saxpy
+$ ./saxpy 
+Measuring performance...
+SAXPY Bandwidth: 11.8806 GB/s
+```
+
 time a big SAXPY using cpu & gpu, show that the same code can execute in both places
 
 ## Concurrent Execution with `con`
