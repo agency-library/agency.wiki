@@ -189,7 +189,7 @@ time a big SAXPY using cpu & gpu, show that the same code can execute in both pl
 
 Part of the power of structuring our execution agents into groups is that it allows us to coordinate their efforts. Coordinating execution agents often requires __communication__ -- that is, the ability to send and receive messages between agents within the same group. Communication requires that agents execute at the same time. That is, we require a guarantee of __concurrency__.
 
-This is not what we are guaranteed by `seq` nor `par`. Sequential agents are guaranteed not to be concurrent, because they execute their tasks in order. Likewise, parallel agents may or may not execute concurrently. For example, execution agent A may happen to be scheduled on thread A and another execution agent B may happen to be scheduled on thread B. By pure luck, the two agents may happen to be concurrent, but we can't rely on it.
+This is not what we are guaranteed by `seq` nor `par`. Sequential agents are guaranteed not to be concurrent, because they execute their tasks in order. Likewise, parallel agents may or may not execute concurrently. For example, a parallel execution agent A may happen to be scheduled on thread A and another parallel execution agent B may happen to be scheduled on thread B. By pure luck, the two parallel agents may happen to be scheduled concurrently, but we can't rely on it.
 
 Writing correct programs that rely on the concurrent execution of agents requires a strong guarantee of concurrency. This is what the `con` execution policy guarantees. Let's use `con` to create some `concurrent_agent`s to play a game of ping pong:
 
