@@ -166,9 +166,22 @@ Since Agency is allowed to use threads when it sees `par`, we need to build our 
     $ ./fill 
     OK
 
-### aside -- SAXPY
+### SAXPY
 
-TODO
+Now that we know how to program very simple parallel algorithms with Agency, let's use it to implement a familiar computation. SAXPY, a simple vector arithmetic kernel, is one that many folks interested in high performance computing should be familiar with. Let's use `bulk_invoke()` to implement it:
+
+```c++
+void saxpy(size_t n, float a, const float* x, const float* y, float* z)
+{
+  using namespace agency;
+
+  bulk_invoke(par(n), [=](parallel_agent &self)
+  {
+    int i = self.index();
+    z[i] = a * x[i] + y[i];
+  });
+}
+```
 
 time a big SAXPY using cpu & gpu, show that the same code can execute in both places
 
