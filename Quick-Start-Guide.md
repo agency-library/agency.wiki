@@ -188,6 +188,9 @@ Our [SAXPY program](https://github.com/jaredhoberock/agency/blob/master/examples
 So how fast is this program? Let's measure its bandwidth by calling `saxpy()` several times in a loop and dividing the size of the input and output by the mean time it takes to execute:
 
 ```c++
+std::vector<float> x(n, 1), y(n, 2), z(n);
+float a = 13.;
+
 size_t num_trials = 20;
 
 auto start = std::chrono::high_resolution_clock::now();
@@ -211,7 +214,7 @@ Measuring performance...
 SAXPY Bandwidth: 11.8806 GB/s
 ```
 
-time a big SAXPY using cpu & gpu, show that the same code can execute in both places
+Can we make it go any faster? One of the benefits of Agency is that it allows us to take our parallel program and port it easily to other platforms. I happen to have an NVIDIA Tesla GPU
 
 ## Concurrent Execution with `con`
 
