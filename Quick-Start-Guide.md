@@ -185,7 +185,7 @@ void saxpy(size_t n, float a, const float* x, const float* y, float* z)
 
 Our [SAXPY program](https://github.com/jaredhoberock/agency/blob/master/examples/saxpy.cpp) works a lot like our previous fill example. For each element in the output array, we create a `parallel_agent` whose only task is to execute a single sum.
 
-So how fast is this program? Let's measure its bandwidth by calling `saxpy()` several times in a loop and dividing the size of the input and output by the mean time it takes to execute:
+So how fast is this program? Let's measure its achieved memory bandwidth by calling `saxpy()` several times in a loop and dividing the size of the input and output by the mean time it takes to execute:
 
 ```c++
 std::vector<float> x(n, 1), y(n, 2), z(n);
@@ -214,7 +214,37 @@ Measuring performance...
 SAXPY Bandwidth: 11.8806 GB/s
 ```
 
-Can we make it go any faster? One of the benefits of Agency is that it allows us to take our parallel program and port it easily to other platforms. I happen to have an NVIDIA Tesla GPU
+Can we make it go any faster? One of the benefits of Agency is that it allows us to take our parallel program and port it easily to other platforms. My system happens to have an NVIDIA Tesla GPU inside, which should have quite a bit more memory bandwidth available to it. We can target it with our `saxpy` program by making a few changes.
+
+The most important modification to make is to change the execution policy the `saxpy()` function uses when calling `bulk_invoke()`:
+
+```
+void saxpy(size_t n, float a, const float* x, const float* y, float* z)
+{
+  using namespace agency;
+
+  bulk_invoke(cuda::par(n), [=] __device__ (parallel_agent &self)
+  {
+    int i = self.index();
+    z[i] = a * x[i] + y[i];
+  });
+}
+```
+
+Instead of simply `par`, we've used `cuda::par` to create our execution agents. `cuda::par` is an execution policy just like regular `par`, except it gives Agency special license to use CUDA threads that execute on the GPU. The other minor change is to annotate our lambda function with the `__device__` keyword. This tells the NVIDIA compiler to compile the lambda in a special way to allow it to execute on a GPU device.
+
+The other change to our program is to move where the data is stored. NVIDIA GPUs can't access normal system memory without special programmer intervention. To keep things simple, we should put our vectors in the GPU's memory. In [our new program](https://github.com/jaredhoberock/agency/blob/master/examples/saxpy.cu), we've replaced our use of `vector` with Thrust's `device_vector`, but you could use any allocation scheme you like.
+
+Let's compile our new program with the NVIDIA compiler and see how it runs:
+
+```
+$ nvcc -std=c++11 -expt-extended-lambda -O3 -I. examples/saxpy.cu -o gpu_saxpy
+$ ./gpu_saxpy 
+Measuring performance...
+SAXPY Bandwidth: 129.432 GB/s
+```
+
+It's around ten times faster! Of course, the comparison isn't completely fair -- we had to move the data to the GPU, which would have non-negligible cost in a real world application. And anyway, who cares how fast SAXPY can go? That's not really the point. What you should takeaway from this exercise is that Agency can give you the flexibility of moving execution around in a modular way when there is some benefit in doing so.
 
 ## Concurrent Execution with `con`
 
