@@ -430,6 +430,8 @@ TODO: show why asynchrony makes shared parameters necessary
 
 TODO: also talk about locality
 
+TODO: wrap up with `concurrent_sum` example using a shared scratchpad: do it synchronously, then asynchronously
+
 # Continuations
 
 TODO: `bulk_then()` (doesn't exist yet)
