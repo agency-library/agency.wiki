@@ -422,6 +422,14 @@ As you can see, the two groups of agents didn't even begin executing until the c
 
 **For Future Reference:** Later in this guide, we'll see how to get fine-grained control over the ordering relationships between different groups of execution agents by creating execution agent __hierarchies__.
 
+# Shared Parameters
+
+TODO: show that `bulk_invoke()` & `bulk_async()` can take additional parameters
+
+TODO: show why asynchrony makes shared parameters necessary
+
+TODO: also talk about locality
+
 # Continuations
 
 TODO: `bulk_then()` (doesn't exist yet)
