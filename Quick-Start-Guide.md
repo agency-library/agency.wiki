@@ -424,8 +424,12 @@ As you can see, the two groups of agents didn't even begin executing until the c
 
 # Continuations
 
-TODO: `bulk_then()`
+TODO: `bulk_then()` (doesn't exist yet)
 
 # Execution Hierarchies
 
 TODO - concurrent ping pong matches? two ping pong matches happen concurrently, then a barrier, then the winners of the first two play a single match?
+
+# Executors
+
+TODO
