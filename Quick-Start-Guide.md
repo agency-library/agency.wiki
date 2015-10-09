@@ -514,7 +514,14 @@ So far, all of the computational kernels we've written have looked a lot like dr
 
 What makes Agency unique is the ability to create __execution hierarchies__ -- that is, multiple groups of execution agents with structured, hierarchical relationships. We've seen how we can reason about the internal relationships describing how execution agents execute within their own group. We can go a step further and reason about the external relationships between agent groups in a hierarchical fashion.
 
-TODO - concurrent ping pong matches? two ping pong matches happen concurrently, then a barrier, then the winners of the first two play a single match?
+TODO
+* concurrent ping pong matches
+* two ping pong matches happen concurrently, then a barrier, then the winners of the first two play a single match?
+
+TODO
+* explain why we would want to structure a computation this way
+* bc hierarchical architectures
+* segue into CUDA transpose example
 
 ```c++
 agency::cuda::future<void> async_square_transpose(size_t matrix_dim,
