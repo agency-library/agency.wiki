@@ -528,7 +528,7 @@ agency::cuda::future<void> async_square_transpose(size_t matrix_dim,
   {
     auto idx = tile_dim * self.outer().index() + self.inner().index();
 
-    for(int j = 0; j < tile_dim; j+= num_rows_per_block)
+    for(int j = 0; j < tile_dim; j += num_rows_per_block)
     {
       transposed_matrix[idx[0]*matrix_dim + (idx[1]+j)] =
         input_matrix[(idx[1]+j)*matrix_dim + idx[0]];
