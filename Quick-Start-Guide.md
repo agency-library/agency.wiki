@@ -427,7 +427,7 @@ As you can see, the two groups of agents didn't even begin executing until the c
 So far, all the examples of tasks we've shown in the guide take a single argument: a reference to some type of execution agent. In general, the functions invoked by `bulk_invoke()` and `bulk_async()` may take any number of arguments. For instance, we could rewrite our `saxpy()` function to pass our arrays into the lambda as parameters rather than capture everything by value:
 
 ```c++
-void saxpy_verbose(size_t n, float a, const float* x, const float* y, float* z)
+void verbose_saxpy(size_t n, float a, const float* x, const float* y, float* z)
 {
   using namespace agency;
 
@@ -442,13 +442,17 @@ void saxpy_verbose(size_t n, float a, const float* x, const float* y, float* z)
 }
 ```
 
-TODO: show that `bulk_invoke()` & `bulk_async()` can take additional parameters
+In this `verbose_saxpy()` function, instead of capturing the parameters of the SAXPY operation in the lambda, we've explicitly passed them through `bulk_invoke()` as additional parameters given to the lambda. This is a lot more verbose than simply capturing them, but the effect is exactly the same -- the parameters get replicated across the execution agents. Each agent receives its own private copy of all the parameters. Since it's so easy to just capture and copy variables with a lambda, there's usually no benefit to this kind of parameter passing.
+
+Sometimes we don't want each agent to have its own private copy of something. Instead, we'd like all agents to share ownership of a single object.
 
 TODO: show why asynchrony makes shared parameters necessary
 
 TODO: also talk about locality
 
 TODO: wrap up with `concurrent_sum` example using a shared scratchpad: do it synchronously, then asynchronously
+
+TODO: we can't actually make this all work right now because of a few issues
 
 # Continuations
 
