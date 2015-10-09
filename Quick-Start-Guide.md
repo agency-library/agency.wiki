@@ -469,12 +469,12 @@ bulk_invoke(con(data.size()),
 
     // cut the number of active agents in half
     n -= n/2;
+  }
 
-    // the first agent stores the result
-    if(i == 0)
-    {
-      result = scratch[0];
-    }
+  // the first agent stores the result
+  if(i == 0)
+  {
+    result = scratch[0];
   }
 },
 share<0>(data));
@@ -485,12 +485,18 @@ This program computes a __reduction__ over the elements in the input `data` usin
 The code implementing the reduction is pretty simple. The idea is that the agents proceed in phases while they sum up the array. During each phase, it's each active agent's task to compute a single partial sum at location `i`. To compute the sum, the agent "leap frogs" over the other active agents to find the array element which will be the right hand side of the sum:
 
 ```c++
-  scratch[i] += scratch[n - i - 1];
+scratch[i] += scratch[n - i - 1];
 ```
 
-After storing the new partial sum, each agent has to wait for the entire phase to finish before the next phase can proceed: ```self.wait()```. This kind of waiting operation is called a __barrier__.
+After storing the new partial sum, each agent has to wait for the entire phase to finish before the next phase can proceed:
 
-In each phase, half of the agents of the previous phase participate.
+```c++
+self.wait();
+```
+
+This kind of waiting operation is called a __barrier__. Its purpose in our program is to ensure that there are no data races while when reading and writing the `scratch` array. Without it, an agent could race through all its phases, computing sums before the operands were ready. Using a barrier ensures that no agent gets ahead of itself. `concurrent_agent` is special in this way -- no other type of execution agent has a barrier because concurrency is required.
+
+In each phase, half of the agents of the previous phase drop out, until there is only a single agent left which stores the total sum to `scratch[0]`. After the loop, it's also his job to copy this total to the `result` variable.
 
 TODO: also talk about locality
 
