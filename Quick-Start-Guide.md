@@ -444,17 +444,46 @@ void verbose_saxpy(size_t n, float a, const float* x, const float* y, float* z)
 
 In this `verbose_saxpy()` function, instead of capturing the parameters of the SAXPY operation in the lambda, we've explicitly passed them through `bulk_invoke()` as additional parameters given to the lambda. This is a lot more verbose than simply capturing them, but the effect is exactly the same -- the parameters get replicated across the execution agents. Each agent receives its own private copy of all the parameters. Since it's so easy to just capture and copy variables with a lambda, there's usually no benefit to this kind of parameter passing.
 
-Sometimes we don't want each agent to have its own private copy of something. Instead, we'd like all agents to share ownership of a single object. This often happens when a group of agents needs to communicate among themselves. A shared parameter is the perfect medium for passing messages around.
+Sometimes we don't want each agent to have its own private copy of something. Instead, we'd like all agents to share ownership of a single object. Shared parameters also pop up when a group of agents needs to communicate among themselves. Since every agent sharing a parameter can see and modify the same object, a shared parameter is a medium for communication. Because every agent is potentially able to observe and mutate shared parameters at the same time, we usually need to take special care to synchronize their access to it using a __barrier__ to ensure the program is free of __data races__.
 
-TODO: show why asynchrony makes shared parameters necessary
+Let's see how to use a shared `vector` of integers as a scratchpad while computing the sum of its elements:
+
+```c++
+int result = 0;
+
+bulk_invoke(con(data.size()), [&](concurrent_agent& self, std::vector<int>& scratch)
+{
+  auto i = self.index();
+  auto n = scratch.size();
+
+  while(n > 1)
+  {
+    if(i < n/2)
+    {
+      scratch[i] += scratch[n - i - 1];
+    }
+
+    // wait for every agent in the group to reach this point
+    self.wait();
+
+    // cut the number of active agents in half
+    n -= n/2;
+
+    // the first agent stores the result
+    if(i == 0)
+    {
+      result = scratch[0];
+    }
+  }
+},
+share<0>(data));
+```
 
 TODO: also talk about locality
 
 TODO: wrap up with `concurrent_sum` example using a shared scratchpad: do it synchronously, then asynchronously
 
-TODO: we can't actually make this all work right now because of a few issues
-
-TODO: redo this section when `bulk_invoke()` & `bulk_async()` are [able to return single results](#107).
+TODO: redo this section when `bulk_invoke()` & `bulk_async()` are [able to return single results](https://github.com/jaredhoberock/agency/issues/107). Doing the reduction example with `bulk_async()` will make it a lot more clear why shared parameters are necessary.
 
 # Continuations
 
