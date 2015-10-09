@@ -547,4 +547,4 @@ TODO
 
 * demonstrate `.on(exec)` syntax
 * show how we can write a single kernel and move it around using `.on(...)`
-* show how to make a really simple custom executor based on OpenMP
+* show how to make a really simple user-defined executor based on OpenMP
