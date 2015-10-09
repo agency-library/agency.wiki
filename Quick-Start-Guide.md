@@ -432,9 +432,11 @@ void saxpy_verbose(size_t n, float a, const float* x, const float* y, float* z)
   using namespace agency;
 
   bulk_invoke(par(n),
-    [](parallel_agent& self, size_t n, float a, const float* x, const float* y, float* z)
+    [](parallel_agent& self,
+       size_t n, float a, const float* x, const float* y, float* z)
   {
     int i = self.index();
+    z[i] = a * x[i] + y[i];
   },
   n, a, x, y, z);
 }
