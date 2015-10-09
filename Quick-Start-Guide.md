@@ -424,6 +424,22 @@ As you can see, the two groups of agents didn't even begin executing until the c
 
 # Shared Parameters
 
+So far, all the examples of tasks we've shown in the guide take a single argument: a reference to some type of execution agent. In general, the functions invoked by `bulk_invoke()` and `bulk_async()` may take any number of arguments. For instance, we could rewrite our `saxpy()` function to pass our arrays into the lambda as parameters rather than capture everything by value:
+
+```c++
+void saxpy_verbose(size_t n, float a, const float* x, const float* y, float* z)
+{
+  using namespace agency;
+
+  bulk_invoke(par(n),
+    [](parallel_agent& self, size_t n, float a, const float* x, const float* y, float* z)
+  {
+    int i = self.index();
+  },
+  n, a, x, y, z);
+}
+```
+
 TODO: show that `bulk_invoke()` & `bulk_async()` can take additional parameters
 
 TODO: show why asynchrony makes shared parameters necessary
