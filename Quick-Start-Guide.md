@@ -444,7 +444,7 @@ void verbose_saxpy(size_t n, float a, const float* x, const float* y, float* z)
 
 In this `verbose_saxpy()` function, instead of capturing the parameters of the SAXPY operation in the lambda, we've explicitly passed them through `bulk_invoke()` as additional parameters given to the lambda. This is a lot more verbose than simply capturing them, but the effect is exactly the same -- the parameters get replicated across the execution agents. Each agent receives its own private copy of all the parameters. Since it's so easy to just capture and copy variables with a lambda, there's usually no benefit to this kind of parameter passing.
 
-Sometimes we don't want each agent to have its own private copy of something. Instead, we'd like all agents to share ownership of a single object.
+Sometimes we don't want each agent to have its own private copy of something. Instead, we'd like all agents to share ownership of a single object. This often happens when a group of agents needs to communicate among themselves. A shared parameter is the perfect medium for passing messages around.
 
 TODO: show why asynchrony makes shared parameters necessary
 
@@ -453,6 +453,8 @@ TODO: also talk about locality
 TODO: wrap up with `concurrent_sum` example using a shared scratchpad: do it synchronously, then asynchronously
 
 TODO: we can't actually make this all work right now because of a few issues
+
+TODO: redo this section when `bulk_invoke()` & `bulk_async()` are [able to return single results](#107).
 
 # Continuations
 
