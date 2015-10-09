@@ -523,13 +523,15 @@ agency::cuda::future<void> async_square_transpose(size_t matrix_dim,
   size2 dim_grid{matrix_dim/tile_dim, matrix_dim/tile_dim};
   size2 dim_block{tile_dim, num_rows_per_block};
 
-  return cuda::bulk_async(grid(dim_grid, dim_block), [=] __device__ (parallel_group_2d<cuda::concurrent_agent_2d>& self)
+  return cuda::bulk_async(grid(dim_grid, dim_block),
+    [=] __device__ (parallel_group_2d<cuda::concurrent_agent_2d>& self)
   {
     auto idx = tile_dim * self.outer().index() + self.inner().index();
 
     for(int j = 0; j < tile_dim; j+= num_rows_per_block)
     {
-      transposed_matrix[idx[0]*matrix_dim + (idx[1]+j)] = input_matrix[(idx[1]+j)*matrix_dim + idx[0]];
+      transposed_matrix[idx[0]*matrix_dim + (idx[1]+j)] =
+        input_matrix[(idx[1]+j)*matrix_dim + idx[0]];
     }
   });
 }
