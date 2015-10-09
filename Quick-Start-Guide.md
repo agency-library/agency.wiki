@@ -451,7 +451,8 @@ Let's see how to use a shared `vector` of integers as a scratchpad while computi
 ```c++
 int result = 0;
 
-bulk_invoke(con(data.size()), [&](concurrent_agent& self, std::vector<int>& scratch)
+bulk_invoke(con(data.size()),
+  [&](concurrent_agent& self, std::vector<int>& scratch)
 {
   auto i = self.index();
   auto n = scratch.size();
