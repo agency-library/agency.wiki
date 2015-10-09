@@ -512,6 +512,8 @@ TODO: `bulk_then()` (doesn't exist yet)
 
 TODO - concurrent ping pong matches? two ping pong matches happen concurrently, then a barrier, then the winners of the first two play a single match?
 
+TODO - matrix transpose?
+
 # Executors
 
 TODO
