@@ -214,7 +214,7 @@ Measuring performance...
 SAXPY Bandwidth: 11.8806 GB/s
 ```
 
-Can we make it go any faster? One of the benefits of Agency is that it allows us to take our parallel program and port it easily to other platforms. My system happens to have an NVIDIA Tesla GPU inside, which should have quite a bit more memory bandwidth available to it. We can target it with our `saxpy` program by making a few changes.
+Can we make it go any faster? One of the benefits of Agency is that it allows us to take our parallel program and port it easily to other platforms. My system happens to have an NVIDIA Tesla GPU inside, which should have quite a bit more memory bandwidth available to it. Let's target it with our `saxpy` program by making a few changes.
 
 The most important modification to make is to change the execution policy the `saxpy()` function uses when calling `bulk_invoke()`:
 
