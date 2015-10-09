@@ -510,6 +510,12 @@ TODO: `bulk_then()` (isn't implemented yet)
 
 # Execution Hierarchies
 
+So far, all of the computational kernels we've written have looked a lot like dressed-up `for` loops. We define a loop body using a lambda, and then request some sort of ordering guarantee on the invocations of the loop body. Maybe we even execute the loop asynchronously if we're feeling adventurous. Lots of programming systems work this way.
+
+What makes Agency unique is the ability to create __execution hierarchies__ -- that is, multiple groups of execution agents with structured, hierarchical relationships. We've seen how we can reason about the internal relationships describing how execution agents execute within their own group. We can go a step further and reason about the external relationships between agent groups in a hierarchical fashion.
+
+TODO - concurrent ping pong matches? two ping pong matches happen concurrently, then a barrier, then the winners of the first two play a single match?
+
 ```c++
 agency::cuda::future<void> async_square_transpose(size_t matrix_dim,
                                                   float* transposed_matrix,
@@ -537,9 +543,7 @@ agency::cuda::future<void> async_square_transpose(size_t matrix_dim,
 }
 ```
 
-TODO - concurrent ping pong matches? two ping pong matches happen concurrently, then a barrier, then the winners of the first two play a single match?
-
-TODO - matrix transpose?
+TODO - faster matrix transpose using a shared parameter
 
 # Executors
 
