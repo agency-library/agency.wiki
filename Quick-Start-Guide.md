@@ -510,6 +510,29 @@ TODO: `bulk_then()` (doesn't exist yet)
 
 # Execution Hierarchies
 
+```c++
+agency::cuda::future<void> async_square_transpose(size_t matrix_dim, float* transposed_matrix, const float* input_matrix)
+{
+  using namespace agency;
+
+  int tile_dim = 32;
+  int num_rows_per_block = 8;
+
+  size2 dim_grid{matrix_dim/tile_dim, matrix_dim/tile_dim};
+  size2 dim_block{tile_dim, num_rows_per_block};
+
+  return cuda::bulk_async(grid(dim_grid, dim_block), [=] __device__ (parallel_group_2d<cuda::concurrent_agent_2d>& self)
+  {
+    auto idx = tile_dim * self.outer().index() + self.inner().index();
+
+    for(int j = 0; j < tile_dim; j+= num_rows_per_block)
+    {
+      transposed_matrix[idx[0]*matrix_dim + (idx[1]+j)] = input_matrix[(idx[1]+j)*matrix_dim + idx[0]];
+    }
+  });
+}
+```
+
 TODO - concurrent ping pong matches? two ping pong matches happen concurrently, then a barrier, then the winners of the first two play a single match?
 
 TODO - matrix transpose?
