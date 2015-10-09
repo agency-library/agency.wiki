@@ -480,7 +480,7 @@ bulk_invoke(con(data.size()),
 share<0>(data));
 ```
 
-This program computes a __reduction__ over the elements in the input `data` using a shared parameter named `scratch`. While the reduction executes, `scratch` acts as storage for partial sums. To create the `scratch` parameter, we pass a third parameter to the call to `bulk_invoke()` using the `share()` function. We tell `bulk_invoke()` to share a copy of the input `data` at the `0`th level of the execution hierarchy. Before the `concurrent_agent`s begin executing, `bulk_invoke()` will create a copy of `data` and pass it to the lambda through the parameter named `scratch`.
+This program computes a __reduction__ over the elements in the input `data` using a shared parameter named `scratch`. While the reduction executes, `scratch` acts as storage for partial sums. To create the `scratch` parameter, we pass a third parameter to the call to `bulk_invoke()` using the `share()` function. We tell `bulk_invoke()` to share a copy of the input `data` at the `0`th level of the execution hierarchy (more on hierarchies later). Before the `concurrent_agent`s begin executing, `bulk_invoke()` will create a copy of `data` and pass it to the lambda through the parameter named `scratch`.
 
 The code implementing the reduction is pretty simple. The idea is that the agents proceed in phases while they sum up the array. During each phase, it's each active agent's task to compute a single partial sum at location `i`. To compute the sum, the agent "leap frogs" over the other active agents to find the array element which will be the right hand side of the sum:
 
@@ -498,9 +498,9 @@ This kind of waiting operation is called a __barrier__. Its purpose in our progr
 
 In each phase, half of the agents of the previous phase drop out, until there is only a single agent left which stores the total sum to `scratch[0]`. After the loop, it's also his job to copy this total to the `result` variable.
 
-TODO: also talk about locality
+You may be wondering why we created a special shared parameter for `scratch` when we could have made the lambda capture an equivalent variable by reference. After all, this program captures the `result` parameter by reference, couldn't we have done the same for the `scratch` variable?
 
-TODO: wrap up with `concurrent_sum` example using a shared scratchpad: do it synchronously, then asynchronously
+When we use a shared parameter, we're giving Agency important information about __locality__ which allows `bulk_invoke()` to intelligently locate data used during the computation. When we reference capture some variable `bar` with a lambda, what happens under the covers is that a pointer to `bar` gets stored inside the lambda object. When agents use `bar` during the computation, they dereference this pointer to find it. Depending on what kind of agents we're dealing with, and where they are executing, this deference operation could be expensive. This is especially true if we require repeated access to the variable, as we do in our sum example. Using a shared parameter allows Agency to place the parameter nearby the agents to ensure access and sharing is efficient as possible.
 
 TODO: redo this section when `bulk_invoke()` & `bulk_async()` are [able to return single results](https://github.com/jaredhoberock/agency/issues/107). Doing the reduction example with `bulk_async()` will make it a lot more clear why shared parameters are necessary.
 
