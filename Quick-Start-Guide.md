@@ -506,12 +506,14 @@ TODO: redo this section when `bulk_invoke()` & `bulk_async()` are [able to retur
 
 # Continuations
 
-TODO: `bulk_then()` (doesn't exist yet)
+TODO: `bulk_then()` (isn't implemented yet)
 
 # Execution Hierarchies
 
 ```c++
-agency::cuda::future<void> async_square_transpose(size_t matrix_dim, float* transposed_matrix, const float* input_matrix)
+agency::cuda::future<void> async_square_transpose(size_t matrix_dim,
+                                                  float* transposed_matrix,
+                                                  const float* input_matrix)
 {
   using namespace agency;
 
