@@ -705,6 +705,8 @@ bar is the tournament champion!
 
 You can see that the output from the semifinal matches are interleaved in the output. This shouldn't be surprising because both semifinal matches execute concurrently.
 
+## Why Hierarchy Matters
+
 TODO
 * explain why we would want to structure a computation this way
 * bc hierarchical architectures
