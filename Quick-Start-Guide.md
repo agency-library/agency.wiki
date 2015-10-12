@@ -561,6 +561,8 @@ The first thing to notice is that the execution policy passed to `bulk_invoke()`
 
 The next three parameters are given just like the previous examples we've seen. `ping_pong_tournament` is the name of the function to invoke, and `semifinalists` and `num_volleys` are parameters that become replicated as per-agent private variables within the task.
 
+### Hierarchies and Shared Parameters
+
 The last three parameters are shared. The scope of sharing is given by the first template parameter to the `share()` function. For example, the first two calls to `share()` instruct `bulk_invoke()` to create a `movable_mutex` and `vector<string>` to share across the outermost group of the execution hierarchy. Since calls create the parameters `mut` and `final_contestants` which all execution agents in the task may access, because they create single instances of these parameters shared at level 0.
 
 The parameters to `share<i,T>()` are interpreted as constructor parameters. They are simply forwarded along to `T`'s constructor. For example, when we call `share<0,vector<string>>(2)`, this constructs a `vector` containing two empty `string`s. If we don't pass any parameters to `share<i,T>()`, `bulk_invoke()` just uses the default constructor.
