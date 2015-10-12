@@ -569,7 +569,27 @@ The parameters to `share<i,T>()` are interpreted as constructor parameters. They
 
 The last call to `share<1,int>()` instructs `bulk_invoke()` to create an `int` for each group of agents at level 1 -- the inner level of the hierarchy. There are two of these, so `bulk_invoke()` creates two instances of the `ball` parameter.
 
+## Hierarchy Coordination
 
+Now let's step into the implementation of `ping_pong_tournament()`. The first thing we do is announce the beginning of the semifinals matches. We only want one announcement, so we need to elect a single agent to act as the announcer. We'll choose agent 0 of group 0 arbitrarily. To ensure that the announcement happens before semifinals begin, we need to make everyone wait. Here's how to do it:
+
+```c++
+if(self.inner().index() == 0)
+{
+  if(self.outer().index() == 0)
+  {
+    std::cout << "Starting semifinal matches..." << std::endl;
+  }
+
+  self.outer().wait();
+}
+
+self.inner().wait();
+```
+
+### Global Synchronization
+
+We use `.inner().index()` and `.outer().index()` to access the agent's inner and outer indices, respectively and compare them to `0` to find the zeroth agent of the zeroth group. After announcing semifinals, we need to synchronize all the agents before the matches begin. To synchronize globally across all execution agents, we perform a __hierarchical barrier__ by first having agent 0 of each group wait on the outer group with `.outer().wait()`. Then, we have every agent wait on the agents within their own inner group with `.inner().wait()`. The effect is that all agents globally synchronize.
 
 TODO
 * explain why we would want to structure a computation this way
