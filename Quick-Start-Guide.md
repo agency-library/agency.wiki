@@ -518,6 +518,8 @@ In order to understand how to structure the execution of our code hierarchically
 
 The basic idea of the program will be to create two separate pairs (groups) of concurrent execution agents. Not only will each pair of agents execute concurrently within their group, but their group as a whole will execute concurrently with respect to the other group. In other words, there will be two levels of concurrency -- inner and outer. Each of the two inner groups will begin by playing two separate ping pong matches. After playing the semifinals matches, the two inner groups will synchronize to communicate who won. Then, a single group of execution agents will play the final match.
 
+## Hierarchical Tasks
+
 To allow us to focus our attention on the structure of the execution hierarchy, the code which implements the ping pong match is encapsulated within the `ping_pong_match()` function. `ping_pong_tournament()` is the function coordinating the high-level tasks of the tournament. Let's step through each part:
 
 ```c++
@@ -540,6 +542,8 @@ The `num_volleys` variable is just like what we saw in the previous example -- i
 `finalists` is a shared container which collects the names of the two players who will compete during the final match. Since there is only a single final match, there is only a single instance of this `vector` which holds two `string`s.
 
 `ball` is our last shared variable which counts the number of volleys during each match. Unlike `mut`, there will actually be two instances of the `ball` variable during the tournament -- one per group of execution agents. Since there will be two semifinals matches playing concurrently, we need two separate `ball` variables to track their status. For the final match, we'll only use one of these variables.
+
+## Creating Execution Hierarchies
 
 Before digging into the implementation of `ping_pong_tournament()`, let's look at how we `bulk_invoke()` it so we can see the details of how to create a hierarchy along with shared parameters:
 
