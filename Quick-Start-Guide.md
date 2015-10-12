@@ -604,9 +604,26 @@ auto semifinal_winner_idx =
                   ball);
 ```
 
-The first parameter of the `ping_pong_match()` function is a handle to a `concurrent_agent` participating in the match. Because the two matches are independent of one another, they don't require any information about the organization of the execution hierarchy above the innermost groups. When we call `self.inner()`, we temporarily discard this extra information and pass a reference to the individual inner `concurrent_agents`. Structuring our code this way means we can build __modular__, general purpose functions like `ping_pong_match()` that don't require global visibility of the entire execution hierarchy.
+The first parameter of the `ping_pong_match()` function is a handle to a `concurrent_agent` participating in the match. Because the two matches are independent of one another, they don't require any information about the organization of the execution hierarchy above the innermost groups. When we call `self.inner()`, we temporarily discard this extra information and pass a reference to the individual inner `concurrent_agents`. Structuring our code this way means we can build __modular__, general purpose functions like `ping_pong_match()` that don't require global visibility of the entire execution hierarchy. `ping_pong_match()`'s special first parameter ensures that we can't mistakenly call it without presenting proof that right type of execution agents is currently executing.
 
-The second parameter to `ping_pong_match()` is the `vector<string>` containing the names of the two participants. We can index the doubly-nested `vector` with `self.outer().index()` to find these names.
+After executing the semifinals matches, we need to determine the names of the winners and record them in the `finalists` array. There is one winner per match, so we have each agent 0 of the inner groups record the names of the finalists. At the same time, we perform another global barrier before beginning the final match:
+
+```
+if(self.inner().index() == 0)
+{
+  // the first agent of each group reports who won the semifinal match
+  auto semifinal_winner =
+    semifinalists[self.outer().index()][semifinal_winner_idx];
+
+  finalists[self.outer().index()] = semifinal_winner;
+
+  // have the first player of each group wait for the other group
+  self.outer().wait();
+}
+
+// have each inner group wait for each other
+self.inner().wait();
+```
 
 TODO
 * explain why we would want to structure a computation this way
