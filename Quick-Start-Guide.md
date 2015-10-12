@@ -522,7 +522,7 @@ To allow us to focus our attention on the structure of the execution hierarchy, 
 
 ```c++
 void ping_pong_tournament(concurrent_group<concurrent_agent>& self,
-                          const vector<vector<string>>& semifinal_contestants,
+                          const vector<vector<string>>& semifinalists,
                           int num_volleys,
                           movable_mutex& mut,
                           int& ball,
@@ -531,7 +531,7 @@ void ping_pong_tournament(concurrent_group<concurrent_agent>& self,
 
 First, let's decode the function's parameters. Like all Agency tasks, the first parameter is a handle to the execution agent which executes the task. Unlike our previous examples, because we've arranged our agents into a hierarchy, the agent handle is itself hierarchical. The outer `concurrent_group<>` template is a handle to the outermost level of the execution hierarchy, which is a concurrent group of a group of agents. The inner `concurrent_agent` type is what we've seen before -- this is a handle to the innermost level of the execution hierarchy.
 
-Next, we have a `vector` of `vector`s of `string`s naming the four contestants in the semifinals matches. This data structure is hierarchical just like the agent handle -- the inner `string`s are the names we've given to the four execution agents.
+Next, `semifinalists` is a `vector` of `vector`s of `string`s naming the four contestants in the semifinals matches. This data structure is hierarchical just like the agent handle -- the inner `string`s are the names we've given to the four execution agents.
 
 The `num_volleys` variable is just like what we saw in the previous example -- it's simply a limit on the number of ping pong iterations to execute before finishing the match.
 
@@ -539,12 +539,18 @@ The `num_volleys` variable is just like what we saw in the previous example -- i
 
 `ball` is our second shared variable which counts the number of volleys during each match. Unlike `mut`, there will actually be two instances of the `ball` variable during the tournament -- one per group of execution agents. Since there will be two semifinals matches playing concurrently, we need two separate `ball` variables to track their status. For the final match, we'll only use one of these variables.
 
-`final_contestants` is a container which collects the names of the two finalists who will compete during the final match. Since there is only a single final match, there is only a single instance of this `vector` which holds two `string`s.
+`finalists` is a container which collects the names of the two players who will compete during the final match. Since there is only a single final match, there is only a single instance of this `vector` which holds two `string`s.
 
 Before digging into the implementation of `ping_pong_tournament()`, let's look at how we `bulk_invoke()` it so we can see the details of how to create a hierarchy along with shared parameters:
 
 ```c++
-bulk_invoke(con(2, con(2)), ping_pong_tournament, names, num_volleys, share<0,movable_mutex>(), share<1,int>(), share<0,vector<string>>(2));
+bulk_invoke(con(2, con(2)),
+            ping_pong_tournament,
+            semifinalists,
+            num_volleys,
+            share<0,movable_mutex>(),
+            share<1,int>(),
+            share<0,vector<string>>(2));
 ```
 
 TODO
