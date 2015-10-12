@@ -591,15 +591,22 @@ self.inner().wait();
 
 We use `.inner().index()` and `.outer().index()` to access the agent's inner and outer indices, respectively and compare them to `0` to find the zeroth agent of the zeroth group. After announcing semifinals, we need to synchronize all the agents before the matches begin. To synchronize globally across all execution agents, we perform a __hierarchical barrier__ by first having agent 0 of each group wait on the outer group with `.outer().wait()`. Then, we have every agent wait on the agents within their own inner group with `.inner().wait()`. The effect is that all agents globally synchronize.
 
+### Modularity
+
 After the announcement, we invoke the `ping_pong_match()` function to execute the semifinals matches:
 
 ```c++
-auto semifinal_winner_idx = ping_pong_match(self.inner(),
-                                            semifinalists[self.outer().index()],
-                                            num_volleys,
-                                            mut,
-                                            ball);
+auto semifinal_winner_idx =
+  ping_pong_match(self.inner(),
+                  semifinalists[self.outer().index()],
+                  num_volleys,
+                  mut,
+                  ball);
 ```
+
+The first parameter of the `ping_pong_match()` function is a handle to a `concurrent_agent` participating in the match. Because the two matches are independent of one another, they don't require any information about the organization of the execution hierarchy above the innermost groups. When we call `self.inner()`, we temporarily discard this extra information and pass a reference to the individual inner `concurrent_agents`. Structuring our code this way means we can build __modular__, general purpose functions like `ping_pong_match()` that don't require global visibility of the entire execution hierarchy.
+
+The second parameter to `ping_pong_match()` is the `vector<string>` containing the names of the two participants. We can index the doubly-nested `vector` with `self.outer().index()` to find these names.
 
 TODO
 * explain why we would want to structure a computation this way
