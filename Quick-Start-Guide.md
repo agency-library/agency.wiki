@@ -594,7 +594,11 @@ We use `.inner().index()` and `.outer().index()` to access the agent's inner and
 After the announcement, we invoke the `ping_pong_match()` function to execute the semifinals matches:
 
 ```c++
-auto semifinal_winner_idx = ping_pong_match(self.inner(), semifinalists[self.outer().index()], num_volleys, mut, ball);
+auto semifinal_winner_idx = ping_pong_match(self.inner(),
+                                            semifinalists[self.outer().index()],
+                                            num_volleys,
+                                            mut,
+                                            ball);
 ```
 
 TODO
