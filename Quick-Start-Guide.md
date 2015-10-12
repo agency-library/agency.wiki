@@ -553,6 +553,12 @@ bulk_invoke(con(2, con(2)),
             share<0,vector<string>>(2));
 ```
 
+The first thing to notice is that the execution policy passed to `bulk_invoke()` is hierarchical -- we've wrapped one policy inside another. The outer `con(2, ...)` policy tells `bulk_invoke()` to create the outermost `concurrent_group<...>` with two groups nested inside. The inner `con(2)` policy gives the parameters of the inner group -- two `concurrent_agent`s. The net result is a two-level hierarchy of two inner groups of concurrent agents executing concurrently at the outer level.
+
+The next three parameters are given just like the previous examples we've seen. `ping_pong_tournament` is the name of the function to invoke, and `semifinalists` and `num_volleys` are parameters that become replicated as per-agent private variables within the task.
+
+The last three parameters are shared
+
 TODO
 * explain why we would want to structure a computation this way
 * bc hierarchical architectures
