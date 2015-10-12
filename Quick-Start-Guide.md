@@ -625,6 +625,33 @@ if(self.inner().index() == 0)
 self.inner().wait();
 ```
 
+Finally, we'll execute the final match. Because there is only one final match, only one group of execution agents needs to participate. We'll nominate group 0 for this job -- the other group can exit the task. We'll announce the final match just like before and ensure that the announcement happens before the match begins:
+
+```c++
+// group 0 plays the final match while group 1 sits it out
+if(self.outer().index() == 0)
+{
+  // agent 0 initializes the contestant names for the final match
+  if(self.inner().index() == 0)
+  {
+    std::cout << std::endl << finalists[0] << " and " << finalists[1] << " starting the final match..." << std::endl;
+  }
+
+  // wait until agent 0 initializes the contestant names before starting the final match
+  self.inner().wait();
+
+  // play the final match
+  auto final_winner_idx =
+    ping_pong_match(self.inner(), finalists, num_volleys, mut, ball);
+
+  // agent 0 of group 0 reports the winner
+  if(self.inner().index() == 0)
+  {
+    std::cout << std::endl << finalists[final_winner_idx] << " is the tournament champion!" << std::endl;
+  }
+}
+```
+
 TODO
 * explain why we would want to structure a computation this way
 * bc hierarchical architectures
