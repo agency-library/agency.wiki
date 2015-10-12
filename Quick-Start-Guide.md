@@ -652,6 +652,59 @@ if(self.outer().index() == 0)
 }
 ```
 
+This bit of code uses the same principles just demonstrated to execute and synchronize one last ping pong match.
+
+Try [the program](https://github.com/jaredhoberock/agency/blob/master/examples/ping_pong_tournament.cpp) yourself! Here's the output on my system:
+
+```
+$ g++ -std=c++11 -I. -pthread examples/ping_pong_tournament.cpp -o ping_pong_tournament
+$ ./ping_pong_tournament 
+Starting semifinal matches...
+pong waiting for return
+foo! ball is now 1
+ping! ball is now 1
+bar waiting for return
+pong! ball is now 2
+foo waiting for return
+ping! ball is now 3
+bar! ball is now 2
+pong! ball is now 4
+foo! ball is now 3
+ping! ball is now 5
+bar waiting for return
+pong! ball is now 6
+foo waiting for return
+ping! ball is now 7
+bar! ball is now 4
+pong! ball is now 8
+whiff... foo loses!
+ping! ball is now 9
+pong! ball is now 10
+ping! ball is now 11
+whiff... pong loses!
+
+ping and bar starting the final match...
+bar waiting for return
+ping! ball is now 1
+bar! ball is now 2
+ping waiting for return
+bar waiting for return
+ping! ball is now 3
+bar! ball is now 4
+ping! ball is now 5
+bar! ball is now 6
+ping! ball is now 7
+bar! ball is now 8
+ping waiting for return
+bar waiting for return
+whiff... ping loses!
+bar wins!
+
+bar is the tournament champion!
+```
+
+You can see that the output from the semifinal matches are interleaved in the output. This shouldn't be surprising because both semifinal matches execute concurrently.
+
 TODO
 * explain why we would want to structure a computation this way
 * bc hierarchical architectures
