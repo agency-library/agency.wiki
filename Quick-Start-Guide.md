@@ -707,6 +707,10 @@ You can see that the output from the semifinal matches are interleaved in the ou
 
 ## Why Hierarchy Matters
 
+We've seen that organizing our computation into a hierarchical structure helps ensure that our code is correct by embedding scopes of sharing and synchronization into the C++ type system. Calling a function that demands a particular variety of execution agent requires that we present adequate identification. In Agency, there is no way to forge a counterfeit ID. The structure execution hierarchies impose on our code encourages __correctness__.
+
+At the same time, execution hierarchies are important tools that help us achieve __performance__. Manufacturers tend to deliver increased hardware performance upon generational updates by building wider computational units and deeper memories. We observe these changes as increased core counts, wider vector widths, and NUMA memories. Each individual processor core may be grouped together with a number of SIMD lanes or on-chip memories. Hardware architectures are naturally hierarchical.
+
 TODO
 * explain why we would want to structure a computation this way
 * bc hierarchical architectures
