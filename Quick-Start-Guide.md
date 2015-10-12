@@ -591,6 +591,12 @@ self.inner().wait();
 
 We use `.inner().index()` and `.outer().index()` to access the agent's inner and outer indices, respectively and compare them to `0` to find the zeroth agent of the zeroth group. After announcing semifinals, we need to synchronize all the agents before the matches begin. To synchronize globally across all execution agents, we perform a __hierarchical barrier__ by first having agent 0 of each group wait on the outer group with `.outer().wait()`. Then, we have every agent wait on the agents within their own inner group with `.inner().wait()`. The effect is that all agents globally synchronize.
 
+After the announcement, we invoke the `ping_pong_match()` function to execute the semifinals matches:
+
+```c++
+auto semifinal_winner_idx = ping_pong_match(self.inner(), semifinalists[self.outer().index()], num_volleys, mut, ball);
+```
+
 TODO
 * explain why we would want to structure a computation this way
 * bc hierarchical architectures
