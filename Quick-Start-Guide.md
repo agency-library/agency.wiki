@@ -518,15 +518,15 @@ In order to understand how to structure the execution of our code hierarchically
 
 The basic idea of the program will be to create two separate pairs (groups) of concurrent execution agents. Not only will each pair of agents execute concurrently within their group, but their group as a whole will execute concurrently with respect to the other group. In other words, there will be two levels of concurrency -- inner and outer. Each of the two inner groups will begin by playing two separate ping pong matches. After playing the semifinals matches, the two inner groups will synchronize to communicate who won. Then, a single group of execution agents will play the final match.
 
-To allow us to focus our attention on the structure of the execution hierarchy, the code which implements the ping pong match is encapsulated within the `ping_pong_match()` function. `ping_pong_tournament()` is the function coordinating the high-level tasks of the tournamemt. Let's step through each part:
+To allow us to focus our attention on the structure of the execution hierarchy, the code which implements the ping pong match is encapsulated within the `ping_pong_match()` function. `ping_pong_tournament()` is the function coordinating the high-level tasks of the tournament. Let's step through each part:
 
 ```c++
 void ping_pong_tournament(concurrent_group<concurrent_agent>& self,
                           const vector<vector<string>>& semifinalists,
                           int num_volleys,
                           movable_mutex& mut,
-                          int& ball,
-                          vector<string>& final_contestants)
+                          vector<string>& final_contestants,
+                          int& ball)
 ```
 
 First, let's decode the function's parameters. Like all Agency tasks, the first parameter is a handle to the execution agent which executes the task. Unlike our previous examples, because we've arranged our agents into a hierarchy, the agent handle is itself hierarchical. The outer `concurrent_group<>` template is a handle to the outermost level of the execution hierarchy, which is a concurrent group of a group of agents. The inner `concurrent_agent` type is what we've seen before -- this is a handle to the innermost level of the execution hierarchy.
@@ -537,9 +537,9 @@ The `num_volleys` variable is just like what we saw in the previous example -- i
 
 `mut` is our first shared variable. We use it during the tournament to guard access to `std::cout` and ensure that when we stream output from the concurrent matches there is no data race. Otherwise, the printed output would be a jumbled match. There's a single `mutex` for the entire tournament guarding `std::cout`.
 
-`ball` is our second shared variable which counts the number of volleys during each match. Unlike `mut`, there will actually be two instances of the `ball` variable during the tournament -- one per group of execution agents. Since there will be two semifinals matches playing concurrently, we need two separate `ball` variables to track their status. For the final match, we'll only use one of these variables.
+`finalists` is a shared container which collects the names of the two players who will compete during the final match. Since there is only a single final match, there is only a single instance of this `vector` which holds two `string`s.
 
-`finalists` is a container which collects the names of the two players who will compete during the final match. Since there is only a single final match, there is only a single instance of this `vector` which holds two `string`s.
+`ball` is our last shared variable which counts the number of volleys during each match. Unlike `mut`, there will actually be two instances of the `ball` variable during the tournament -- one per group of execution agents. Since there will be two semifinals matches playing concurrently, we need two separate `ball` variables to track their status. For the final match, we'll only use one of these variables.
 
 Before digging into the implementation of `ping_pong_tournament()`, let's look at how we `bulk_invoke()` it so we can see the details of how to create a hierarchy along with shared parameters:
 
@@ -549,15 +549,21 @@ bulk_invoke(con(2, con(2)),
             semifinalists,
             num_volleys,
             share<0,movable_mutex>(),
-            share<1,int>(),
-            share<0,vector<string>>(2));
+            share<0,vector<string>>(2),
+            share<1,int>());
 ```
 
 The first thing to notice is that the execution policy passed to `bulk_invoke()` is hierarchical -- we've wrapped one policy inside another. The outer `con(2, ...)` policy tells `bulk_invoke()` to create the outermost `concurrent_group<...>` with two groups nested inside. The inner `con(2)` policy gives the parameters of the inner group -- two `concurrent_agent`s. The net result is a two-level hierarchy of two inner groups of concurrent agents executing concurrently at the outer level.
 
 The next three parameters are given just like the previous examples we've seen. `ping_pong_tournament` is the name of the function to invoke, and `semifinalists` and `num_volleys` are parameters that become replicated as per-agent private variables within the task.
 
-The last three parameters are shared
+The last three parameters are shared. The scope of sharing is given by the first template parameter to the `share()` function. For example, the first two calls to `share()` instruct `bulk_invoke()` to create a `movable_mutex` and `vector<string>` to share across the outermost group of the execution hierarchy. Since calls create the parameters `mut` and `final_contestants` which all execution agents in the task may access, because they create single instances of these parameters shared at level 0.
+
+The parameters to `share<i,T>()` are interpreted as constructor parameters. They are simply forwarded along to `T`'s constructor. For example, when we call `share<0,vector<string>>(2)`, this constructs a `vector` containing two empty `string`s. If we don't pass any parameters to `share<i,T>()`, `bulk_invoke()` just uses the default constructor.
+
+The last call to `share<1,int>()` instructs `bulk_invoke()` to create an `int` for each group of agents at level 1 -- the inner level of the hierarchy. There are two of these, so `bulk_invoke()` creates two instances of the `ball` parameter.
+
+
 
 TODO
 * explain why we would want to structure a computation this way
