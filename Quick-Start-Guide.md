@@ -764,7 +764,7 @@ The execution agent parameter is
 parallel_group_2d<cuda::concurrent_agent_2d>& self
 ```
 
-whose type distinguishes it from the one-dimensional agents we've seen in previous examples. Its `.index()` and `.group_shape()` functions return two-dimensional values.
+whose type distinguishes it from the one-dimensional agents we've seen in previous examples. It works just like what we've seen previously, except that its `.index()` and `.group_shape()` functions return two-dimensional values.
 
 
 
