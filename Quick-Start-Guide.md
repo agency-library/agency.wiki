@@ -711,6 +711,12 @@ We've seen that organizing our computation into a hierarchical structure helps e
 
 At the same time, execution hierarchies are important tools that help us achieve __performance__. Manufacturers tend to deliver increased hardware performance upon generational updates by building wider computational units and deeper memories. We observe these changes as increased core counts, wider vector widths, and NUMA memories. Each individual processor core may be grouped together with a number of SIMD lanes or on-chip memories. Hardware architectures are naturally hierarchical.
 
+The performance of an application often depends critically on the existence a good mapping of the computation onto the target architecture. To enable this mapping, Agency allows the programmer to expose the hierarchical organization of the execution agents involved. Because hardware architectures have similar hierarchical organization, there's often a straightforward mapping between the two.
+
+## Matrix Transpose
+
+To see this principle in action, let's look at an example of mapping a computation onto a GPU. NVIDIA GPUs are organized into a two-level hierarchy: a GPU is a collection of processing cores each containing a number of finer-grained processing units on which threads execute.
+
 TODO
 * explain why we would want to structure a computation this way
 * bc hierarchical architectures
@@ -724,17 +730,17 @@ agency::cuda::future<void> async_square_transpose(size_t matrix_dim,
   using namespace agency;
 
   int tile_dim = 32;
-  int num_rows_per_block = 8;
+  int num_rows_per_group = 8;
 
   size2 outer_shape{matrix_dim/tile_dim, matrix_dim/tile_dim};
-  size2 inner_shape{tile_dim, num_rows_per_block};
+  size2 inner_shape{tile_dim, num_rows_per_group};
 
   return cuda::bulk_async(grid(outer_shape, inner_shape),
     [=] __device__ (parallel_group_2d<cuda::concurrent_agent_2d>& self)
   {
     auto idx = tile_dim * self.outer().index() + self.inner().index();
 
-    for(int j = 0; j < tile_dim; j += num_rows_per_block)
+    for(int j = 0; j < tile_dim; j += num_rows_per_group)
     {
       transposed_matrix[idx[0]*matrix_dim + (idx[1]+j)] =
         input_matrix[(idx[1]+j)*matrix_dim + idx[0]];
