@@ -778,7 +778,19 @@ parallel_group_2d<cuda::concurrent_agent_2d>& self
 
 whose type distinguishes it from the one-dimensional agents we've seen in previous examples. It works just like what we've seen previously, except that its `.index()` and `.group_shape()` functions return two-dimensional values.
 
+The body of the lambda is pretty simple. It's each agent's job to copy `tile_dim/num_rows_per_group` matrix elements to the output, while transposing the element's position along the way. To compute where to begin copying, we first compute the origin of the group's tile:
 
+```c++
+auto idx = tile_dim * self.outer().index() ...
+```
+
+and add an offset for the individual agent:
+
+```c++
+... + self.inner().index()
+``` 
+
+The result is the two-dimensional index `idx`.
 
 # Executors
 
