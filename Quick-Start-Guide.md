@@ -756,7 +756,15 @@ To create our execution hierarchy, we use the `grid()` execution policy:
 cuda::bulk_async(grid(outer_shape, inner_shape), lambda);
 ```
 
-`grid(outer_shape, inner_shape)` is shorthand for `cuda::par(outer_shape, cuda::con(inner_shape))` and creates a "grid" of CUDA threads. In this case, because both the `outer_shape` and `inner_shape` are two dimensional, the execution agents created by the use of `grid()` is as well. The type of the execution agent is `parallel_group_2d<cuda::concurrent_agent_2d>`, which distinguishes them from the one-dimensional agents we've seen in previous examples.
+`grid(outer_shape, inner_shape)` is shorthand for `cuda::par(outer_shape, cuda::con(inner_shape))` and creates a "grid" of CUDA threads. In this case, because both the `outer_shape` and `inner_shape` are two dimensional, the execution agents created by the use of `grid()` is as well.
+
+The execution agent parameter is
+
+```c++
+parallel_group_2d<cuda::concurrent_agent_2d>& self
+```
+
+whose type distinguishes it from the one-dimensional agents we've seen in previous examples.
 
 # Executors
 
