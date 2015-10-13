@@ -715,17 +715,14 @@ The performance of an application often depends critically on the existence a go
 
 ## Matrix Transpose
 
-To see this principle in action, let's look at an example of mapping a computation onto a GPU. NVIDIA GPUs are organized into a two-level hierarchy: a GPU is a collection of processing cores each containing a number of finer-grained processing units on which threads execute.
+To see this principle in action, let's look at an example of mapping a computation onto a GPU. NVIDIA GPUs are organized into a two-level hierarchy: a GPU is a collection of processing cores each containing a number of finer-grained processing units on which threads execute. For our application, we'd like to take a square, two-dimensional matrix and transpose it. One way to approach this problem is to break the matrix into smaller tiles and transpose each of them in parallel.
 
-TODO
-* explain why we would want to structure a computation this way
-* bc hierarchical architectures
-* segue into CUDA transpose example
+Here's how to do it with Agency:
 
 ```c++
 agency::cuda::future<void> async_square_transpose(size_t matrix_dim,
-                                                  float* transposed_matrix,
-                                                  const float* input_matrix)
+                                                  const float* input_matrix,
+                                                  float* transposed_matrix)
 {
   using namespace agency;
 
