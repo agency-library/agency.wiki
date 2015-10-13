@@ -746,7 +746,17 @@ agency::cuda::future<void> async_square_transpose(size_t matrix_dim,
 }
 ```
 
-TODO - faster matrix transpose using a shared parameter
+The `async_square_transpose()` function receives a square `input_matrix` and returns its transpose through the `transpose_matrix` parameter. The idea of the implementation is to break the input into square, 32 by 32 shaped tiles, and create a group of concurrent execution agents for each. Because our problem is naturally two-dimensional, we'll create execution agents that have two-dimensional indices.
+
+We need to create one group of execution agents per tile, so the `outer_shape` of the agent hierarchy is a square `matrix_dim/tile_dim` on a side. Rather than create an inner execution agent per element of the tile, we'll create rectangular inner groups with dimensions `{tile_dim, num_rows_per_group}`, where `num_rows_per_group` is chosen arbitrarily to be `8`. This means that each execution agent will perform several matrix element swaps instead of just 1.
+
+To create our execution hierarchy, we use the `grid()` execution policy:
+
+```c++
+cuda::bulk_async(grid(outer_shape, inner_shape), lambda);
+```
+
+`grid(outer_shape, inner_shape)` is shorthand for `cuda::par(outer_shape, cuda::con(inner_shape))` and creates a "grid" of CUDA threads. In this case, because both the `outer_shape` and `inner_shape` are two dimensional, the execution agents created by the use of `grid()` is as well. The type is `parallel_agent_2d<cuda::concurrent_agent_2d>`, which distinguishes them from the one-dimensional agents we've seen in previous examples.
 
 # Executors
 
