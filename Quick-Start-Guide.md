@@ -58,17 +58,17 @@ When programming algorithms with Agency, you create groups of __execution agents
 In Agency, a task is simply any function whose first parameter is some type of execution agent:
 
 ```c++
-void hello(agency::sequential_agent& self)
+void hello(agency::sequenced_agent& self)
 {
   std::cout << "Hello, world from agent " << self.index() << std::endl;
 }
 ```
 
-The type of execution agent this `hello()` task requires is a `sequential_agent`. This type of agent executes our task *sequentially*, that is, in order with the other `sequential_agent`s in its group. The reason we create agents in groups is so that we can coordinate their efforts. Imposing the structure of a group onto our collections of agents makes it easier for us to reason about their behavior, and also makes it easier for Agency to map the agents onto the underlying system.
+The type of execution agent this `hello()` task requires is a `sequenced_agent`. This type of agent executes our task *in sequence*, that is, in order with the other `sequenced_agent`s in its group. The reason we create agents in groups is so that we can coordinate their efforts. Imposing the structure of a group onto our collections of agents makes it easier for us to reason about their behavior, and also makes it easier for Agency to map the agents onto the underlying system.
 
 ### `bulk_invoke()`
 
-Now that we know how to define a task, how do we actually create execution agents to execute it? That's the job of functions like `bulk_invoke`. The following line of code calls `bulk_invoke()` to create a group of ten `sequential_agent`s which invoke the `hello()` function in bulk:
+Now that we know how to define a task, how do we actually create execution agents to execute it? That's the job of functions like `bulk_invoke`. The following line of code calls `bulk_invoke()` to create a group of ten `sequenced_agent`s which invoke the `hello()` function in bulk:
 
 ```c++
 agency::bulk_invoke(agency::seq(10), hello);
@@ -89,14 +89,14 @@ Try it yourself! Compile and execute the [`hello_world.cpp` example program](htt
     Hello, world from agent 8
     Hello, world from agent 9
 
-You can see that the `hello()` task was invoked ten times -- once for each `sequential_agent` in the group we created with `bulk_invoke()`.
+You can see that the `hello()` task was invoked ten times -- once for each `sequenced_agent` in the group we created with `bulk_invoke()`.
 
 ### Lambda Functions
 
 If you've programmed with C++ recently, you know that __lambda functions__ are a nice way to define little functions like `hello()` inline, at their point of use, without having to stick them in some faraway place in the code. Lambdas are nice when the function you want to call will only be called once -- just like in our hello world program. Instead of defining a named function `hello()`, we could have used a lambda with `bulk_invoke()` directly:
 
 ```c++
-agency::bulk_invoke(agency::seq(10), [](agency::sequential_agent& self)
+agency::bulk_invoke(agency::seq(10), [](agency::sequenced_agent& self)
 {
   std::cout << "Hello world from agent " << self.index() << std::endl;
 });
@@ -112,8 +112,8 @@ Of course, Agency is fully interoperable with lambdas -- here's a [complete Agen
 
 int main()
 {
-  // create 10 sequential_agents to greet us in bulk
-  agency::bulk_invoke(agency::seq(10), [](agency::sequential_agent& self)
+  // create 10 sequenced_agents to greet us in bulk
+  agency::bulk_invoke(agency::seq(10), [](agency::sequenced_agent& self)
   {
     std::cout << "Hello, world from agent " << self.index() << std::endl;
   });
@@ -134,9 +134,9 @@ agency::bulk_invoke(agency::seq(10), task);
 
 The second parameter was the lambda function defining the task we wanted to execute, but what does `seq(10)` mean? You may have guessed from the `10` that this thing has something to do with the number of execution agents `bulk_invoke()` will create.
 
-## Sequential Execution with `seq`
+## Sequenced Execution with `seq`
 
-In fact, `seq` is a type of __execution policy__ describing the group of execution agents to create, and their relationship to one another within the group. Execution policies describe the size of the group of agents, as well as their *execution ordering semantics*. In this case, the `seq` execution policy tells `bulk_invoke()` to create a group of `sequential_agent`s that will execute __sequentially__, or one after the other. However, there are other possibilities.
+In fact, `seq` is a type of __execution policy__ describing the group of execution agents to create, and their relationship to one another within the group. Execution policies describe the size of the group of agents, as well as their *execution ordering semantics*. In this case, the `seq` execution policy tells `bulk_invoke()` to create a group of `sequenced_agent`s that will execute __in sequence__, or one after the other. However, there are other possibilities.
 
 ## Parallel Execution with `par`
 
@@ -156,9 +156,9 @@ agency::bulk_invoke(agency::par(array.size()), [&array](agency::parallel_agent& 
 });
 ```
 
-[This program](https://github.com/jaredhoberock/agency/blob/master/examples/fill.cpp) uses the `par` execution policy to create a group of __parallel__ agents to fill the array. In Agency, parallel is a __weaker__ form of execution than sequential. Basically, `par` weakens the ordering guarantees that we require of our agents and allows Agency to schedule execution agents onto threads. This means that if Agency happens to schedule execution agents on different threads, they will execute in an unordered fashion. Since the relaxed ordering guarantees of parallelism allows us to use more than one thread in our program, there's a chance that the program will execute faster than it would otherwise -- which is the whole point of introducing parallelism in the first place!
+[This program](https://github.com/jaredhoberock/agency/blob/master/examples/fill.cpp) uses the `par` execution policy to create a group of __parallel__ agents to fill the array. In Agency, parallel is a __weaker__ form of execution than sequenced. Basically, `par` weakens the ordering guarantees that we require of our agents and allows Agency to schedule execution agents onto threads. This means that if Agency happens to schedule execution agents on different threads, they will execute in an unordered fashion. Since the relaxed ordering guarantees of parallelism allows us to use more than one thread in our program, there's a chance that the program will execute faster than it would otherwise -- which is the whole point of introducing parallelism in the first place!
 
-When writing Agency programs, it's useful to distinguish types of execution agents from one another based on their abilities and what assumptions they make regarding execution. You might have noticed that our latest program uses a different type of execution agent than we used in our Hello World programs -- `parallel_agent` instead of `sequential_agent`. When we use an execution policy with `bulk_invoke()`, we need to be sure that the type of execution agent in our lambda matches. This is to make sure that our lambda doesn't violate any guarantees made by the execution policy. In other words, when we ask Agency for parallel execution agents, our lambda promises not to try to do anything a `parallel_agent` can't do. We'll see when that matters in the next section.
+When writing Agency programs, it's useful to distinguish types of execution agents from one another based on their abilities and what assumptions they make regarding execution. You might have noticed that our latest program uses a different type of execution agent than we used in our Hello World programs -- `parallel_agent` instead of `sequenced_agent`. When we use an execution policy with `bulk_invoke()`, we need to be sure that the type of execution agent in our lambda matches. This is to make sure that our lambda doesn't violate any guarantees made by the execution policy. In other words, when we ask Agency for parallel execution agents, our lambda promises not to try to do anything a `parallel_agent` can't do. We'll see when that matters in the next section.
 
 Since Agency is allowed to use threads when it sees `par`, we need to build our program in the correct manner. When compiling with `g++`, this means we should link against the `pthread` library:
 
@@ -250,7 +250,7 @@ It's around ten times faster! Of course, the comparison isn't completely fair --
 
 Part of the power of structuring our execution agents into groups is that it allows us to coordinate their efforts. Coordinating execution agents often requires __communication__ -- that is, the ability to send and receive messages between agents within the same group. Communication requires that agents execute at the same time. That is, we require a guarantee of __concurrency__.
 
-This is not what we are guaranteed by `seq` nor `par`. Sequential agents are guaranteed not to be concurrent, because they execute their tasks in order. Likewise, parallel agents may or may not execute concurrently. For example, a parallel execution agent A may happen to be scheduled on thread A and another parallel execution agent B may happen to be scheduled on thread B. By pure luck, the two parallel agents may happen to be scheduled concurrently, but we can't rely on it.
+This is not what we are guaranteed by `seq` nor `par`. Sequenced agents are guaranteed not to be concurrent, because they execute their tasks in order. Likewise, parallel agents may or may not execute concurrently. For example, a parallel execution agent A may happen to be scheduled on thread A and another parallel execution agent B may happen to be scheduled on thread B. By pure luck, the two parallel agents may happen to be scheduled concurrently, but we can't rely on it.
 
 Writing correct programs that rely on the concurrent execution of agents requires a strong guarantee of concurrency. This is what the `con` execution policy guarantees. Let's use `con` to create some `concurrent_agent`s to play a game of ping pong:
 
@@ -328,7 +328,7 @@ pong waiting for return
 pong! ball is now 20
 ```
 
-So what would have happened if we tried to play this game with either sequential or parallel agents? In the case of `sequential_agent`s, we can be sure that the game would have never gotten started. The first `sequential_agent`, `ping`, would have waited forever for `pong`'s first return. Since the agents must execute sequentially, only one is allowed on the court at a time.
+So what would have happened if we tried to play this game with either sequenced or parallel agents? In the case of `sequenced_agent`s, we can be sure that the game would have never gotten started. The first `sequenced_agent`, `ping`, would have waited forever for `pong`'s first return. Since the agents must execute in sequence, only one is allowed on the court at a time.
 
 For `parallel_agent`s, it's hard to say how the game would play out without trying it since Agency has a lot of leeway to schedule parallelism. Here's what happened on my system:
 
@@ -347,7 +347,7 @@ ping waiting for return
 ...
 ```
 
-Apparently, both `ping` and `pong` happened to be scheduled sequentially. `pong` never made it onto the court. When programming algorithms like our ping pong game where one or more agents needs to be able to block the __forward progress__ of another, it's critical that we create concurrency to be sure our program has a change of executing correctly.
+Apparently, both `ping` and `pong` happened to be scheduled in sequence. `pong` never made it onto the court. When programming algorithms like our ping pong game where one or more agents needs to be able to block the __forward progress__ of another, it's critical that we create concurrency to be sure our program has a change of executing correctly.
 
 **For Future Reference:** The execution policies we've covered so far illustrate a few of the basic different ways in which agents may execute. In addition to these simple policies, Agency provides policies which can create agents which execute on a GPU, agents which execute on SIMD lanes, and even tools for creating your own policies. We'll revisit these topics later in this guide.
 
@@ -397,7 +397,7 @@ std::cout << "OK" << std::endl;
 
 `bulk_async()` is just like `bulk_invoke()` except that it is asynchronous. While the agents execute, the caller of `bulk_async()` is free to do other things, for example, make more calls to `bulk_async()`. It's up to the caller to decide when to synchronize through the __future__ object `bulk_async()` returns as a result. In our program above, these are the calls to `f1.wait()` and `f2.wait()`. The future's `.wait()` function causes the caller to wait until the execution agents associated with this future are finished executing before proceeding.
 
-Because we see `par` used in the program above, we know that the execution agents created by the calls to `bulk_async()` may execute in parallel *within* the two groups. But what about *between* the two groups? What is the relationship between the two groups? When we use `bulk_async()`, we're signalling that a task is immediately ready to execute and has no dependency on anything else. For our example, this means that the two groups of execution agents created by `bulk_async()` may execute in parallel since they don't depend on each other. On my system, when I ran this program, everything happened sequentially:
+Because we see `par` used in the program above, we know that the execution agents created by the calls to `bulk_async()` may execute in parallel *within* the two groups. But what about *between* the two groups? What is the relationship between the two groups? When we use `bulk_async()`, we're signalling that a task is immediately ready to execute and has no dependency on anything else. For our example, this means that the two groups of execution agents created by `bulk_async()` may execute in parallel since they don't depend on each other. On my system, when I ran this program, everything happened in sequence:
 
 ```
 $ g++ -std=c++11 -I. -pthread examples/hello_async.cpp -o hello_async
