@@ -506,7 +506,7 @@ TODO: redo this section when `bulk_invoke()` & `bulk_async()` are [able to retur
 
 # Continuations
 
-TODO: `bulk_then()` (isn't implemented yet)
+TODO: describe `bulk_then()`
 
 # Execution Hierarchies
 
